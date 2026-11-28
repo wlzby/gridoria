@@ -9,6 +9,7 @@ class ViewController: UIViewController, WKScriptMessageHandler, WKNavigationDele
 
     private var webView: WKWebView!
     private var bgImageView: UIImageView!
+    private var hasStartedStartupFlow = false
 
     override var prefersStatusBarHidden: Bool { return true }
     override var prefersHomeIndicatorAutoHidden: Bool { return true }
@@ -30,13 +31,7 @@ class ViewController: UIViewController, WKScriptMessageHandler, WKNavigationDele
             StoreKitManager.shared.delegate = self
         }
 
-        // 4. Setup Daily Local Notifications
-        setupLocalNotifications()
-
-        // 5. Setup Apple Game Center (GameKit)
-        authenticateLocalPlayer()
-
-        // 6. Load game
+        // 4. Load game (ATT, notifications, and Game Center run once view appears so prompts never collide)
         loadLocalGame()
     }
 
@@ -60,8 +55,15 @@ class ViewController: UIViewController, WKScriptMessageHandler, WKNavigationDele
         super.viewDidAppear(animated)
         injectSafeAreaValues()
 
-        // Safely initialize AdMob only after window is key & visible and app is active
-        AdManagerIOS.shared.initialize()
+        // Request ATT first when active, then start AdMob and secondary system prompts
+        if !hasStartedStartupFlow {
+            hasStartedStartupFlow = true
+            AdManagerIOS.shared.initialize { [weak self] in
+                guard let self = self else { return }
+                self.setupLocalNotifications()
+                self.authenticateLocalPlayer()
+            }
+        }
 
         // Enable Apple Game Center Access Point (floating pill badge)
         if #available(iOS 14.0, *) {

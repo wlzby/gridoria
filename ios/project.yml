@@ -19,6 +19,8 @@ targets:
         type: folder
     dependencies:
       - package: GoogleMobileAds
+      - sdk: AppTrackingTransparency.framework
+      - sdk: AdSupport.framework
       - sdk: GameKit.framework
       - sdk: StoreKit.framework
     info:

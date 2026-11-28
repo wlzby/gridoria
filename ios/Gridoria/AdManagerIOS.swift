@@ -1,4 +1,6 @@
 import UIKit
+import AppTrackingTransparency
+import AdSupport
 import GoogleMobileAds
 
 class AdManagerIOS: NSObject, GADFullScreenContentDelegate {
@@ -15,7 +17,10 @@ class AdManagerIOS: NSObject, GADFullScreenContentDelegate {
 
     private var isLoadingRewarded = false
     private var isLoadingInterstitial = false
+    private var isInitializing = false
     private var isInitialized = false
+    private var didBecomeActiveObserver: NSObjectProtocol?
+    private var pendingCompletions: [() -> Void] = []
 
     private var pendingRewardCallback: (() -> Void)?
     private var pendingFailCallback: ((String) -> Void)?
@@ -24,24 +29,98 @@ class AdManagerIOS: NSObject, GADFullScreenContentDelegate {
         super.init()
     }
 
-    // MARK: - Safe Initialization (Main Thread)
-    func initialize() {
-        guard !isInitialized else { return }
+    // MARK: - ATT Consent + Safe AdMob Initialization (Main Thread)
+    func initialize(completion: (() -> Void)? = nil) {
+        DispatchQueue.main.async {
+            if self.isInitialized {
+                completion?()
+                return
+            }
 
+            if let completion = completion {
+                self.pendingCompletions.append(completion)
+            }
+
+            guard !self.isInitializing else { return }
+            self.isInitializing = true
+
+            if UIApplication.shared.applicationState == .active {
+                self.requestATTAndStartAds()
+            } else {
+                self.waitForActiveAndRequestATT()
+            }
+        }
+    }
+
+    private func waitForActiveAndRequestATT() {
+        if let observer = didBecomeActiveObserver {
+            NotificationCenter.default.removeObserver(observer)
+            didBecomeActiveObserver = nil
+        }
+
+        didBecomeActiveObserver = NotificationCenter.default.addObserver(
+            forName: UIApplication.didBecomeActiveNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            guard let self = self else { return }
+            if let observer = self.didBecomeActiveObserver {
+                NotificationCenter.default.removeObserver(observer)
+                self.didBecomeActiveObserver = nil
+            }
+            self.requestATTAndStartAds()
+        }
+    }
+
+    private func requestATTAndStartAds() {
+        if #available(iOS 14, *) {
+            let status = ATTrackingManager.trackingAuthorizationStatus
+            if status == .notDetermined {
+                // Short delay ensures the root window is key & visible before presenting the ATT prompt (required on iOS 15+)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { [weak self] in
+                    guard let self = self else { return }
+                    guard UIApplication.shared.applicationState == .active else {
+                        self.waitForActiveAndRequestATT()
+                        return
+                    }
+
+                    ATTrackingManager.requestTrackingAuthorization { [weak self] newStatus in
+                        DispatchQueue.main.async {
+                            print("ℹ️ ATT: Authorization status = \(newStatus.rawValue)")
+                            self?.startGoogleMobileAds()
+                            self?.finishInitialization()
+                        }
+                    }
+                }
+                return
+            } else {
+                print("ℹ️ ATT: Existing authorization status = \(status.rawValue)")
+            }
+        }
+
+        startGoogleMobileAds()
+        finishInitialization()
+    }
+
+    private func finishInitialization() {
+        isInitializing = false
+        isInitialized = true
+        let callbacks = pendingCompletions
+        pendingCompletions.removeAll()
+        callbacks.forEach { $0() }
+    }
+
+    private func startGoogleMobileAds() {
         // Defensive guard: Ensure GADApplicationIdentifier exists in bundle before initializing SDK
         guard let appId = Bundle.main.object(forInfoDictionaryKey: "GADApplicationIdentifier") as? String, !appId.isEmpty else {
             print("⚠️ AdMob Warning: GADApplicationIdentifier is missing from Info.plist. Skipping start to guarantee zero-crash launch.")
             return
         }
 
-        isInitialized = true
-
-        DispatchQueue.main.async {
-            GADMobileAds.sharedInstance().start { status in
-                print("✅ AdMob: Google Mobile Ads SDK initialized successfully with App ID: \(appId).")
-                self.loadRewardedAd()
-                self.loadInterstitialAd()
-            }
+        GADMobileAds.sharedInstance().start { status in
+            print("✅ AdMob: Google Mobile Ads SDK initialized successfully with App ID: \(appId).")
+            self.loadRewardedAd()
+            self.loadInterstitialAd()
         }
     }
 
