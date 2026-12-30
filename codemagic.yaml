@@ -187,3 +187,73 @@ workflows:
         notify:
           success: true
           failure: true
+
+  # ═══════════════════════════════════════════════════════════════════════════
+  # 📲 4. iOS Sideloadly IPA Workflow (TestFlight'a GÖNDERMEZ, sadece .ipa)
+  # ═══════════════════════════════════════════════════════════════════════════
+  ios-sideload-ipa:
+    name: 4. Gridoria iOS Sideloadly IPA (TestFlight Yok)
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+      vars:
+        XCODE_SCHEME: "Gridoria"
+    scripts:
+      - name: Prepare Assets & Generate Xcode Project
+        script: |
+          cd ios
+          mkdir -p www
+          cp -r ../app/src/main/assets/www/* ./www/
+          which xcodegen || brew install xcodegen || true
+          xcodegen generate
+          echo "=== Localized InfoPlist.strings check ==="
+          ls -1 Gridoria/*.lproj/InfoPlist.strings
+          xcodebuild -resolvePackageDependencies -project Gridoria.xcodeproj
+
+      - name: Build Unsigned Release App for iPhone / iPad
+        script: |
+          cd ios
+          xcodebuild build \
+            -project Gridoria.xcodeproj \
+            -scheme "$XCODE_SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build-sideload \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_STYLE=Automatic \
+            PROVISIONING_PROFILE_SPECIFIER="" \
+            DEVELOPMENT_TEAM=""
+
+      - name: Package Gridoria.ipa & Verify Bundle
+        script: |
+          set -euo pipefail
+          mkdir -p "$CM_BUILD_DIR/output/Payload"
+          APP_PATH=$(find ios/build-sideload -name "Gridoria.app" -type d | head -n 1)
+          if [ -z "$APP_PATH" ]; then
+            echo "ERROR: Gridoria.app not found!"
+            exit 1
+          fi
+          echo "Found app at: $APP_PATH"
+          echo "=== Verify www/index.html ==="
+          ls -la "$APP_PATH/www/index.html"
+          echo "=== Verify *.lproj/InfoPlist.strings ==="
+          ls -1 "$APP_PATH"/*.lproj/InfoPlist.strings
+          cp -R "$APP_PATH" "$CM_BUILD_DIR/output/Payload/Gridoria.app"
+          cd "$CM_BUILD_DIR/output"
+          zip -r -y -9 Gridoria.ipa Payload
+          ls -lh Gridoria.ipa
+
+    artifacts:
+      - output/*.ipa
+
+    publishing:
+      email:
+        recipients:
+          - user@example.com
+        notify:
+          success: true
+          failure: true
