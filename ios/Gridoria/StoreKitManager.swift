@@ -6,6 +6,7 @@ protocol StoreKitManagerDelegate: AnyObject {
     func storeKitDidPurchaseProduct(productId: String)
     func storeKitDidFailPurchase(productId: String, error: String)
     func storeKitDidRestorePurchases(productIds: [String])
+    func storeKitDidLoadPrices(prices: [String: String])
 }
 
 @available(iOS 15.0, *)
@@ -38,16 +39,33 @@ class StoreKitManager: @unchecked Sendable {
         updateListenerTask?.cancel()
     }
 
+    private func isTurkishLocale() -> Bool {
+        return (Locale.preferredLanguages.first ?? "en").lowercased().hasPrefix("tr")
+    }
+
+    func getLoadedPrices() -> [String: String] {
+        var prices: [String: String] = [:]
+        for (id, product) in products {
+            prices[id] = product.displayPrice
+        }
+        return prices
+    }
+
     // MARK: - Fetch Products from Apple Servers
     func fetchProducts() async {
         do {
             let storeProducts = try await Product.products(for: StoreKitManager.productIds)
             var map: [String: Product] = [:]
+            var prices: [String: String] = [:]
             for product in storeProducts {
                 map[product.id] = product
+                prices[product.id] = product.displayPrice
             }
             self.products = map
             print("✅ StoreKit: Loaded \(products.count) products successfully.")
+            await MainActor.run {
+                self.delegate?.storeKitDidLoadPrices(prices: prices)
+            }
         } catch {
             print("❌ StoreKit: Failed to fetch products: \(error.localizedDescription)")
         }
@@ -61,8 +79,17 @@ class StoreKitManager: @unchecked Sendable {
         }
 
         guard let product = products[productId] else {
-            print("ℹ️ StoreKit: Product '\(productId)' not returned by Apple live server (normal in Sideloadly/draft mode). Running test sandbox flow.")
+            #if DEBUG
+            print("ℹ️ StoreKit [DEBUG]: Product '\(productId)' not found, running local debug purchase dialog.")
             await promptFallbackTestPurchase(productId: productId)
+            #else
+            let msg = isTurkishLocale()
+                ? "Ürün bilgileri App Store'dan alınamadı. Lütfen internet bağlantınızı kontrol edip tekrar deneyin."
+                : "Unable to load product details from the App Store. Please check your connection and try again."
+            await MainActor.run {
+                self.delegate?.storeKitDidFailPurchase(productId: productId, error: msg)
+            }
+            #endif
             return
         }
 
@@ -74,6 +101,9 @@ class StoreKitManager: @unchecked Sendable {
                 let transaction = try checkVerified(verification)
                 // Deliver content
                 await MainActor.run {
+                    if transaction.productID == "com.mawelly.gridoria.vip" {
+                        UserDefaults.standard.set(true, forKey: "gridoria_is_vip_purchased")
+                    }
                     self.delegate?.storeKitDidPurchaseProduct(productId: transaction.productID)
                 }
                 // Always finish the transaction after delivery
@@ -82,14 +112,16 @@ class StoreKitManager: @unchecked Sendable {
 
             case .userCancelled:
                 print("ℹ️ StoreKit: User cancelled purchase for \(productId)")
+                let msg = isTurkishLocale() ? "Satın alma iptal edildi." : "Purchase cancelled."
                 await MainActor.run {
-                    self.delegate?.storeKitDidFailPurchase(productId: productId, error: "Satın alma iptal edildi.")
+                    self.delegate?.storeKitDidFailPurchase(productId: productId, error: msg)
                 }
 
             case .pending:
                 print("⏳ StoreKit: Purchase pending authorization for \(productId)")
+                let msg = isTurkishLocale() ? "Satın alma onay bekliyor." : "Purchase is pending approval."
                 await MainActor.run {
-                    self.delegate?.storeKitDidFailPurchase(productId: productId, error: "Satın alma onay bekliyor.")
+                    self.delegate?.storeKitDidFailPurchase(productId: productId, error: msg)
                 }
 
             @unknown default:
@@ -121,10 +153,12 @@ class StoreKitManager: @unchecked Sendable {
                 }
             }
 
-            // If Sideloadly mode without Apple server response, check local entitlement
+            #if DEBUG
+            // In debug/sideloadly builds without Apple server response, check local entitlement
             if restoredIds.isEmpty, UserDefaults.standard.bool(forKey: "gridoria_is_vip_purchased") {
                 restoredIds.append("com.mawelly.gridoria.vip")
             }
+            #endif
 
             print("✅ StoreKit: Restored \(restoredIds.count) products: \(restoredIds)")
             await MainActor.run {
@@ -133,16 +167,13 @@ class StoreKitManager: @unchecked Sendable {
         } catch {
             print("❌ StoreKit: Restore failed: \(error.localizedDescription)")
             await MainActor.run {
-                if UserDefaults.standard.bool(forKey: "gridoria_is_vip_purchased") {
-                    self.delegate?.storeKitDidRestorePurchases(productIds: ["com.mawelly.gridoria.vip"])
-                } else {
-                    self.delegate?.storeKitDidFailPurchase(productId: "restore", error: error.localizedDescription)
-                }
+                self.delegate?.storeKitDidFailPurchase(productId: "restore", error: error.localizedDescription)
             }
         }
     }
 
-    // MARK: - Sideloadly / Test Sandbox Flow
+    #if DEBUG
+    // MARK: - Debug / Local Test Sandbox Flow (Never compiled into App Store Release builds)
     private func promptFallbackTestPurchase(productId: String) async {
         await MainActor.run {
             let keyWindow = UIApplication.shared.connectedScenes
@@ -187,9 +218,10 @@ class StoreKitManager: @unchecked Sendable {
         case "com.mawelly.gridoria.gems3000": return "3.000 Elmas (₺399.99)"
         case "com.mawelly.gridoria.starterpack": return "Başlangıç Paketi (₺49.99)"
         case "com.mawelly.gridoria.vip": return "VIP & Reklamsız Mod (₺299.99)"
-        default: return "Gridoria Paketi"
+        default: return "Gridoria Pack"
         }
     }
+    #endif
 
     // MARK: - Transaction Verification
     private func checkVerified<T>(_ result: VerificationResult<T>) throws -> T {

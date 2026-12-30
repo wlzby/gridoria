@@ -1,6 +1,16 @@
 name: Gridoria
 options:
   bundleIdPrefix: com.mawelly
+  developmentLanguage: en
+  knownRegions:
+    - en
+    - tr
+    - es
+    - de
+    - fr
+    - pt
+    - it
+    - ru
   deploymentTarget:
     iOS: "15.0"
 packages:
@@ -28,8 +38,8 @@ targets:
       properties:
         CFBundleDisplayName: Gridoria
         CFBundleIdentifier: com.mawelly.gridoria.JGF9X5ACM5
-        CFBundleShortVersionString: "1.0.1"
-        CFBundleVersion: "9"
+        CFBundleShortVersionString: "1.2.3"
+        CFBundleVersion: "11"
         ITSAppUsesNonExemptEncryption: false
         CFBundleIcons:
           CFBundlePrimaryIcon:
@@ -46,7 +56,12 @@ targets:
         UIViewControllerBasedStatusBarAppearance: true
         UIStatusBarHidden: true
         GADApplicationIdentifier: ca-app-pub-7719335438184188~4224547937
-        NSUserTrackingUsageDescription: "Size daha alakalı reklamlar sunabilmek ve oyun deneyiminizi iyileştirmek için izninize ihtiyaç duyuyoruz."
+        NSUserTrackingUsageDescription: "This identifier will be used to deliver personalized ads and improve your gameplay experience."
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
           UISceneConfigurations:
@@ -70,6 +85,9 @@ targets:
           - SKAdNetworkIdentifier: 5a6flpkh64.skadnetwork
           - SKAdNetworkIdentifier: p78axxw29g.skadnetwork
           - SKAdNetworkIdentifier: v72qych544.skadnetwork
+          - SKAdNetworkIdentifier: ludvb6z3bs.skadnetwork
+          - SKAdNetworkIdentifier: cp8zw746q7.skadnetwork
+          - SKAdNetworkIdentifier: 3sh42y64q3.skadnetwork
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: com.mawelly.gridoria.JGF9X5ACM5
       DEVELOPMENT_TEAM: JGF9X5ACM5

@@ -10,7 +10,6 @@ class AdManagerIOS: NSObject, GADFullScreenContentDelegate {
     let rewardedAdUnitID = "ca-app-pub-7719335438184188/9167104613"
     let peekRewardedAdUnitID = "ca-app-pub-7719335438184188/9167104613"
     let interstitialAdUnitID = "ca-app-pub-7719335438184188/1807489346"
-    let bannerAdUnitID = "ca-app-pub-3940256099942544/2934735716"
 
     private var rewardedAd: GADRewardedAd?
     private var interstitialAd: GADInterstitialAd?
@@ -156,7 +155,8 @@ class AdManagerIOS: NSObject, GADFullScreenContentDelegate {
             guard let ad = self.rewardedAd else {
                 print("ℹ️ AdMob: Rewarded ad not ready yet, loading now...")
                 self.loadRewardedAd()
-                onFail("Reklam yükleniyor, lütfen birkaç saniye sonra tekrar deneyin.")
+                let isTr = (Locale.preferredLanguages.first ?? "en").lowercased().hasPrefix("tr")
+                onFail(isTr ? "Reklam yükleniyor, lütfen birkaç saniye sonra tekrar deneyin." : "Ad is loading, please try again in a few seconds.")
                 return
             }
 

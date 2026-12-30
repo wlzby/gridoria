@@ -18,6 +18,15 @@ class SoundEngine {
             }
         } catch (e) {}
         this.enabled = saved;
+        let savedMusic = true;
+        try {
+            const lm = localStorage.getItem('gridoria_music_enabled');
+            if (lm !== null) savedMusic = lm === 'true';
+        } catch (e) {}
+        this.musicEnabled = savedMusic;
+        this._ambientTimer = null;
+        this._ambientStep = 0;
+        this._ambientGain = null;
         this._initialized = false;
 
         this._setupLifecycleHandlers();
@@ -26,12 +35,16 @@ class SoundEngine {
     _setupLifecycleHandlers() {
         document.addEventListener('visibilitychange', () => {
             if (document.hidden) {
+                this._stopAmbientLoop();
                 if (this.ctx && this.ctx.state === 'running') {
                     this.ctx.suspend().catch(() => {});
                 }
             } else {
-                if (this.ctx && this.ctx.state === 'suspended' && this.enabled) {
+                if (this.ctx && this.ctx.state === 'suspended' && (this.enabled || this.musicEnabled)) {
                     this.ctx.resume().catch(() => {});
+                }
+                if (this.musicEnabled) {
+                    this._startAmbientLoop();
                 }
             }
         });
@@ -50,6 +63,9 @@ class SoundEngine {
                     src.connect(this.ctx.destination);
                     src.start(0);
                 } catch (e) {}
+                if (this.musicEnabled) {
+                    this._startAmbientLoop();
+                }
             }
             window.removeEventListener('touchstart', unlockAudio, true);
             window.removeEventListener('touchend', unlockAudio, true);
@@ -1433,6 +1449,80 @@ class SoundEngine {
     playChomperExit()        { /* alias */ }
     playSwap()               { this._play('swap'); }
     playUndo()               { this._play('undo'); }
+    // ── Soft Procedural Ambient Music (0 KB external asset) ─────────
+    _startAmbientLoop() {
+        if (!this.musicEnabled || document.hidden || this._ambientTimer) return;
+        if (!this.ctx) return;
+        const notes = [261.63, 293.66, 329.63, 392.00, 440.00, 392.00, 329.63, 293.66];
+        const playPad = () => {
+            if (!this.musicEnabled || !this.ctx || document.hidden || this.ctx.state !== 'running') return;
+            try {
+                if (!this._ambientGain) {
+                    this._ambientGain = this.ctx.createGain();
+                    this._ambientGain.gain.setValueAtTime(0.032, this.ctx.currentTime);
+                    this._ambientGain.connect(this.ctx.destination);
+                }
+                const now = this.ctx.currentTime;
+                const freq = notes[this._ambientStep % notes.length];
+                const bassFreq = (this._ambientStep % 4 === 0) ? (freq / 2) : (notes[0] / 2);
+                this._ambientStep++;
+
+                const osc = this.ctx.createOscillator();
+                const g = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now);
+                g.gain.setValueAtTime(0.0001, now);
+                g.gain.exponentialRampToValueAtTime(0.6, now + 0.35);
+                g.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
+                osc.connect(g);
+                g.connect(this._ambientGain);
+                osc.start(now);
+                osc.stop(now + 2.45);
+
+                if (this._ambientStep % 2 === 1) {
+                    const bass = this.ctx.createOscillator();
+                    const bg = this.ctx.createGain();
+                    bass.type = 'triangle';
+                    bass.frequency.setValueAtTime(bassFreq, now);
+                    bg.gain.setValueAtTime(0.0001, now);
+                    bg.gain.exponentialRampToValueAtTime(0.28, now + 0.6);
+                    bg.gain.exponentialRampToValueAtTime(0.0001, now + 3.2);
+                    bass.connect(bg);
+                    bg.connect(this._ambientGain);
+                    bass.start(now);
+                    bass.stop(now + 3.25);
+                }
+            } catch (e) {}
+        };
+        playPad();
+        this._ambientTimer = setInterval(playPad, 2200);
+    }
+
+    _stopAmbientLoop() {
+        if (this._ambientTimer) {
+            clearInterval(this._ambientTimer);
+            this._ambientTimer = null;
+        }
+    }
+
+    setMusicEnabled(enabled) {
+        this.musicEnabled = !!enabled;
+        try {
+            localStorage.setItem('gridoria_music_enabled', this.musicEnabled ? 'true' : 'false');
+        } catch (e) {}
+        if (this.musicEnabled) {
+            this.init();
+            this._startAmbientLoop();
+        } else {
+            this._stopAmbientLoop();
+        }
+    }
+
+    toggleMusic() {
+        this.setMusicEnabled(!this.musicEnabled);
+        return this.musicEnabled;
+    }
+
     playGameOver()           { this._play('gameOver'); }
 }
 

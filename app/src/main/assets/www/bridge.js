@@ -230,6 +230,28 @@ const NativeBridge = {
         return false;
     },
 
+    // ── 💰 Localized Store Prices (App Store / Google Play) ──
+    requestProductPrices() {
+        if (this.isIOS()) {
+            return this.sendToNative('getProductPrices');
+        }
+        if (this.isAndroid() && typeof window.AndroidBridge.getProductPrices === 'function') {
+            try {
+                const raw = window.AndroidBridge.getProductPrices();
+                if (raw && raw !== '{}') {
+                    const parsed = JSON.parse(raw);
+                    if (typeof window.onProductPricesLoaded === 'function') {
+                        window.onProductPricesLoaded(parsed);
+                    }
+                    return true;
+                }
+            } catch (e) {
+                console.warn('AndroidBridge getProductPrices error:', e);
+            }
+        }
+        return false;
+    },
+
     // ── 🔔 Schedule Daily Local Notifications (24h Cycle at 19:30) ──
     scheduleDailyNotification() {
         if (this.isIOS()) {
@@ -243,6 +265,65 @@ const NativeBridge = {
             } catch (e) {
                 console.warn('AndroidBridge scheduleDailyNotification error:', e);
             }
+        }
+        return false;
+    },
+
+    setNotificationsEnabled(enabled) {
+        const val = !!enabled;
+        if (this.isIOS()) {
+            return this.sendToNative('setNotificationsEnabled', { enabled: val });
+        }
+        if (this.isAndroid() && typeof window.AndroidBridge.setNotificationsEnabled === 'function') {
+            try {
+                window.AndroidBridge.setNotificationsEnabled(val);
+                return true;
+            } catch (e) {
+                console.warn('AndroidBridge setNotificationsEnabled error:', e);
+            }
+        }
+        return false;
+    },
+
+    completeAppUpdate() {
+        if (this.isAndroid() && typeof window.AndroidBridge.completeAppUpdate === 'function') {
+            try {
+                window.AndroidBridge.completeAppUpdate();
+                return true;
+            } catch (e) {
+                console.warn('AndroidBridge completeAppUpdate error:', e);
+            }
+        }
+        return false;
+    },
+
+    setGameCenterBadgeVisible(visible) {
+        if (this.isIOS()) {
+            return this.sendToNative('setGameCenterBadgeVisible', { visible: !!visible });
+        }
+        return false;
+    },
+
+    shareScore(title, text) {
+        if (this.isIOS()) {
+            this.sendToNative('shareText', { title, text });
+            return true;
+        }
+        if (this.isAndroid() && typeof window.AndroidBridge.shareText === 'function') {
+            try {
+                window.AndroidBridge.shareText(title, text);
+                return true;
+            } catch (e) {
+                console.warn('AndroidBridge shareText error:', e);
+            }
+        }
+        if (navigator.share) {
+            navigator.share({ title, text }).catch(() => {});
+            return true;
+        }
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            navigator.clipboard.writeText(text).catch(() => {});
+            return false;
         }
         return false;
     }

@@ -1,0 +1,78 @@
+name: Build iOS Unsigned IPA (Sideloadly)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'ios/**'
+      - 'app/src/main/assets/www/**'
+      - '.github/workflows/ios-unsigned-ipa.yml'
+
+jobs:
+  build-unsigned-ipa:
+    name: Build Gridoria.ipa (Unsigned for Sideloadly)
+    runs-on: macos-15
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check Xcode version
+        run: xcodebuild -version
+
+      - name: Sync web assets & generate Xcode project
+        run: |
+          cd ios
+          mkdir -p www
+          cp -r ../app/src/main/assets/www/* ./www/
+          which xcodegen || brew install xcodegen
+          xcodegen generate
+          echo "=== Localized InfoPlist.strings check ==="
+          ls -1 Gridoria/*.lproj/InfoPlist.strings
+          xcodebuild -resolvePackageDependencies -project Gridoria.xcodeproj
+
+      - name: Build unsigned Release app for iOS device
+        run: |
+          cd ios
+          xcodebuild build \
+            -project Gridoria.xcodeproj \
+            -scheme Gridoria \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build-sideload \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_STYLE=Automatic \
+            PROVISIONING_PROFILE_SPECIFIER="" \
+            DEVELOPMENT_TEAM=""
+
+      - name: Package Gridoria.ipa & verify bundle contents
+        run: |
+          set -euo pipefail
+          APP_PATH=$(find ios/build-sideload -name "Gridoria.app" -type d | head -n 1)
+          if [ -z "$APP_PATH" ]; then
+            echo "ERROR: Gridoria.app not found!"
+            exit 1
+          fi
+          echo "Found app at: $APP_PATH"
+          echo "=== Checking bundled www/index.html ==="
+          ls -la "$APP_PATH/www/index.html"
+          echo "=== Checking bundled *.lproj/InfoPlist.strings ==="
+          ls -1 "$APP_PATH"/*.lproj/InfoPlist.strings
+          mkdir -p output/Payload
+          cp -R "$APP_PATH" output/Payload/Gridoria.app
+          cd output
+          zip -r -y -9 Gridoria.ipa Payload
+          ls -lh Gridoria.ipa
+
+      - name: Upload Gridoria.ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Gridoria-iOS-IPA
+          path: output/Gridoria.ipa
+          retention-days: 14

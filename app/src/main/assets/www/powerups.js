@@ -44,11 +44,13 @@ class PowerUpManager {
     }
 
     updateFreeBadges() {
+        const freeLabel = (window.i18n && typeof window.i18n.t === 'function') ? window.i18n.t('free_short') : 'FREE';
         ['hammer', 'bomb', 'shrink', 'undo', 'swap', 'refresh'].forEach(type => {
             const btn = document.getElementById(`powerup-${type}`);
             if (!btn) return;
             const count = this.getFreeCount(type);
             let badge = btn.querySelector('.powerup-free-badge');
+            const costEl = btn.querySelector('.powerup-cost');
             if (count > 0) {
                 if (!badge) {
                     badge = document.createElement('div');
@@ -56,8 +58,16 @@ class PowerUpManager {
                     btn.appendChild(badge);
                 }
                 badge.innerText = count.toString();
-            } else if (badge) {
-                badge.remove();
+                if (costEl) {
+                    costEl.classList.add('is-free');
+                    costEl.innerHTML = `<span class="cost-free-text">${freeLabel}</span>`;
+                }
+            } else {
+                if (badge) badge.remove();
+                if (costEl && this.costs[type] !== undefined) {
+                    costEl.classList.remove('is-free');
+                    costEl.innerHTML = `<span class="cost-diamond">💎</span><span>${this.costs[type]}</span>`;
+                }
             }
         });
     }
@@ -111,7 +121,9 @@ class PowerUpManager {
         const cost = this.costs[type];
         if (freeCount <= 0 && game.gems < cost) {
             if (game && typeof game.showToast === 'function') {
-                game.showToast(`Yetersiz Elmas! Bu joker için ${cost} 💎 gerekiyor.`, '⚠️', 'YETERSIZ ELMAS');
+                const msg = window.i18n ? window.i18n.t('toast_not_enough_gems_booster', { cost }) : `Not enough Gems! Needs ${cost} 💎.`;
+                const title = window.i18n ? window.i18n.t('toast_not_enough_gems_title') : 'INSUFFICIENT GEMS';
+                game.showToast(msg, '⚠️', title);
             }
             const shopBtn = document.getElementById('btn-open-shop');
             if (shopBtn) shopBtn.click();
@@ -163,7 +175,9 @@ class PowerUpManager {
         const cost = this.costs.refresh;
         if (!usedFree && game.gems < cost) {
             if (game && typeof game.showToast === 'function') {
-                game.showToast(`Yetersiz Elmas! Yenilemek için ${cost} 💎 gerekiyor.`, '⚠️', 'YETERSIZ ELMAS');
+                const msg = window.i18n ? window.i18n.t('toast_not_enough_gems_refresh', { cost }) : `Not enough Gems! Refresh needs ${cost} 💎.`;
+                const title = window.i18n ? window.i18n.t('toast_not_enough_gems_title') : 'INSUFFICIENT GEMS';
+                game.showToast(msg, '⚠️', title);
             }
             const shopBtn = document.getElementById('btn-open-shop');
             if (shopBtn) shopBtn.click();
@@ -181,7 +195,9 @@ class PowerUpManager {
         if (!game || game.isAnimating) return;
         if (!game.previousState) {
             if (game && typeof game.showToast === 'function') {
-                game.showToast('Geri alınacak önceki hamle bulunmuyor!', 'ℹ️', 'BİLGİ');
+                const msg = window.i18n ? window.i18n.t('toast_no_undo_move') : 'No previous move to undo!';
+                const title = window.i18n ? window.i18n.t('toast_info_title') : 'INFO';
+                game.showToast(msg, 'ℹ️', title);
             }
             return;
         }
@@ -190,7 +206,9 @@ class PowerUpManager {
         const cost = this.costs.undo;
         if (!usedFree && game.gems < cost) {
             if (game && typeof game.showToast === 'function') {
-                game.showToast(`Yetersiz Elmas! Geri almak için ${cost} 💎 gerekiyor.`, '⚠️', 'YETERSIZ ELMAS');
+                const msg = window.i18n ? window.i18n.t('toast_not_enough_gems_undo', { cost }) : `Not enough Gems! Undo needs ${cost} 💎.`;
+                const title = window.i18n ? window.i18n.t('toast_not_enough_gems_title') : 'INSUFFICIENT GEMS';
+                game.showToast(msg, '⚠️', title);
             }
             const shopBtn = document.getElementById('btn-open-shop');
             if (shopBtn) shopBtn.click();
@@ -227,7 +245,9 @@ class PowerUpManager {
         const cost = this.costs.swap;
         if (!usedFree && game.gems < cost) {
             if (game && typeof game.showToast === 'function') {
-                game.showToast(`Yetersiz Elmas! Değiştirmek için ${cost} 💎 gerekiyor.`, '⚠️', 'YETERSIZ ELMAS');
+                const msg = window.i18n ? window.i18n.t('toast_not_enough_gems_swap', { cost }) : `Not enough Gems! Swap needs ${cost} 💎.`;
+                const title = window.i18n ? window.i18n.t('toast_not_enough_gems_title') : 'INSUFFICIENT GEMS';
+                game.showToast(msg, '⚠️', title);
             }
             const shopBtn = document.getElementById('btn-open-shop');
             if (shopBtn) shopBtn.click();

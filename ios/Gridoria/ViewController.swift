@@ -10,6 +10,10 @@ class ViewController: UIViewController, WKScriptMessageHandler, WKNavigationDele
     private var webView: WKWebView!
     private var bgImageView: UIImageView!
     private var hasStartedStartupFlow = false
+    private let lightHaptic = UIImpactFeedbackGenerator(style: .light)
+    private let mediumHaptic = UIImpactFeedbackGenerator(style: .medium)
+    private let heavyHaptic = UIImpactFeedbackGenerator(style: .heavy)
+    private let notifHaptic = UINotificationFeedbackGenerator()
 
     override var prefersStatusBarHidden: Bool { return true }
     override var prefersHomeIndicatorAutoHidden: Bool { return true }
@@ -65,11 +69,11 @@ class ViewController: UIViewController, WKScriptMessageHandler, WKNavigationDele
             }
         }
 
-        // Enable Apple Game Center Access Point (floating pill badge)
+        // Enable Apple Game Center Access Point only when requested by UI (avoid overlapping game buttons)
         if #available(iOS 14.0, *) {
             GKAccessPoint.shared.location = .topLeading
-            GKAccessPoint.shared.showHighlights = true
-            GKAccessPoint.shared.isActive = true
+            GKAccessPoint.shared.showHighlights = false
+            GKAccessPoint.shared.isActive = false
         }
     }
 
@@ -120,8 +124,8 @@ class ViewController: UIViewController, WKScriptMessageHandler, WKNavigationDele
         let contentController = WKUserContentController()
         contentController.add(self, name: "iosBridge")
 
-        // Inject Native Device Language early before scripts execute
-        let langCode = Locale.preferredLanguages.first ?? "en"
+        // Inject resolved app bundle localization early so WebView UI always matches InfoPlist.strings permission dialogs
+        let langCode = Bundle.main.preferredLocalizations.first ?? "en"
         let langScript = WKUserScript(
             source: "window.nativeSystemLanguage = '\(langCode)';",
             injectionTime: .atDocumentStart,
@@ -255,8 +259,8 @@ class ViewController: UIViewController, WKScriptMessageHandler, WKNavigationDele
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         print("✅ WebView loaded successfully")
         injectSafeAreaValues()
-        // Inject Native Device Language & make HTML & body transparent so native bgImageView shows through
-        let langCode = Locale.preferredLanguages.first ?? "en"
+        // Inject resolved app bundle localization & make HTML & body transparent so native bgImageView shows through
+        let langCode = Bundle.main.preferredLocalizations.first ?? "en"
         let transparentJS = """
             window.nativeSystemLanguage = '\(langCode)';
             if (window.i18n && typeof window.i18n.setLanguage === 'function') {
@@ -266,6 +270,13 @@ class ViewController: UIViewController, WKScriptMessageHandler, WKNavigationDele
             if (document.body) document.body.style.setProperty('background', 'transparent', 'important');
         """
         webView.evaluateJavaScript(transparentJS, completionHandler: nil)
+
+        if #available(iOS 15.0, *) {
+            let loaded = StoreKitManager.shared.getLoadedPrices()
+            if !loaded.isEmpty {
+                storeKitDidLoadPrices(prices: loaded)
+            }
+        }
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
@@ -321,7 +332,8 @@ class ViewController: UIViewController, WKScriptMessageHandler, WKNavigationDele
                         await StoreKitManager.shared.purchase(productId: productId)
                     }
                 } else {
-                    storeKitDidFailPurchase(productId: productId, error: "iOS 15.0 veya üzeri gereklidir.")
+                    let isTr = (Locale.preferredLanguages.first ?? "en").lowercased().hasPrefix("tr")
+                    storeKitDidFailPurchase(productId: productId, error: isTr ? "iOS 15.0 veya üzeri gereklidir." : "iOS 15.0 or higher is required.")
                 }
             }
 
@@ -331,11 +343,56 @@ class ViewController: UIViewController, WKScriptMessageHandler, WKNavigationDele
                     await StoreKitManager.shared.restorePurchases()
                 }
             } else {
-                storeKitDidFailPurchase(productId: "restore", error: "iOS 15.0 veya üzeri gereklidir.")
+                let isTr = (Locale.preferredLanguages.first ?? "en").lowercased().hasPrefix("tr")
+                storeKitDidFailPurchase(productId: "restore", error: isTr ? "iOS 15.0 veya üzeri gereklidir." : "iOS 15.0 or higher is required.")
+            }
+
+        case "getProductPrices":
+            if #available(iOS 15.0, *) {
+                let prices = StoreKitManager.shared.getLoadedPrices()
+                if !prices.isEmpty {
+                    storeKitDidLoadPrices(prices: prices)
+                } else {
+                    Task {
+                        await StoreKitManager.shared.fetchProducts()
+                    }
+                }
             }
 
         case "scheduleNotification":
             setupLocalNotifications()
+
+        case "setNotificationsEnabled":
+            let enabled = body["enabled"] as? Bool ?? true
+            UserDefaults.standard.set(enabled, forKey: "gridoria_notifications_enabled")
+            if enabled {
+                setupLocalNotifications()
+            } else {
+                UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+            }
+
+        case "setGameCenterBadgeVisible":
+            let visible = body["visible"] as? Bool ?? false
+            if #available(iOS 14.0, *) {
+                DispatchQueue.main.async {
+                    GKAccessPoint.shared.isActive = visible && GKLocalPlayer.local.isAuthenticated
+                }
+            }
+
+        case "shareText":
+            let text = body["text"] as? String ?? ""
+            if !text.isEmpty {
+                DispatchQueue.main.async { [weak self] in
+                    guard let self = self else { return }
+                    let vc = UIActivityViewController(activityItems: [text], applicationActivities: nil)
+                    if let pop = vc.popoverPresentationController {
+                        pop.sourceView = self.view
+                        pop.sourceRect = CGRect(x: self.view.bounds.midX, y: self.view.bounds.midY, width: 0, height: 0)
+                        pop.permittedArrowDirections = []
+                    }
+                    self.present(vc, animated: true, completion: nil)
+                }
+            }
 
         case "submitScore":
             if let score = body["score"] as? Int {
@@ -383,18 +440,33 @@ class ViewController: UIViewController, WKScriptMessageHandler, WKNavigationDele
         webView.evaluateJavaScript(js, completionHandler: nil)
     }
 
+    func storeKitDidLoadPrices(prices: [String: String]) {
+        guard !prices.isEmpty,
+              let data = try? JSONSerialization.data(withJSONObject: prices),
+              let jsonStr = String(data: data, encoding: .utf8) else { return }
+        let js = "if(typeof window.onProductPricesLoaded==='function') window.onProductPricesLoaded(\(jsonStr));"
+        DispatchQueue.main.async { [weak self] in
+            self?.webView.evaluateJavaScript(js, completionHandler: nil)
+        }
+    }
+
     // MARK: - Haptic
     private func triggerHaptic(type: String) {
         switch type {
-        case "light":   UIImpactFeedbackGenerator(style: .light).impactOccurred()
-        case "heavy":   UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
-        case "success": UINotificationFeedbackGenerator().notificationOccurred(.success)
-        default:        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        case "light":   lightHaptic.impactOccurred()
+        case "heavy":   heavyHaptic.impactOccurred()
+        case "success": notifHaptic.notificationOccurred(.success)
+        default:        mediumHaptic.impactOccurred()
         }
     }
 
     // MARK: - Local Daily Notifications (24h Cycle at 19:30)
     private func setupLocalNotifications() {
+        let notifPref = UserDefaults.standard.object(forKey: "gridoria_notifications_enabled") as? Bool ?? true
+        guard notifPref else {
+            UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+            return
+        }
         let center = UNUserNotificationCenter.current()
         center.requestAuthorization(options: [.alert, .sound, .badge]) { granted, error in
             guard granted else { return }
@@ -402,7 +474,25 @@ class ViewController: UIViewController, WKScriptMessageHandler, WKNavigationDele
 
             let content = UNMutableNotificationContent()
             content.title = "Gridoria 🌲"
-            content.body = "🎁 Günlük 100 Elmas hediyen hazır! Hemen gir ve ödülünü topla!"
+            let lang = String((Bundle.main.preferredLocalizations.first ?? "en").prefix(2)).lowercased()
+            switch lang {
+            case "tr":
+                content.body = "🎁 Günlük elmas ve joker hediyen hazır! Hemen gir ve ödülünü topla!"
+            case "es":
+                content.body = "🎁 ¡Tu regalo diario de diamantes y comodines está listo! ¡Entra y recógelo!"
+            case "de":
+                content.body = "🎁 Dein tägliches Diamanten- & Booster-Geschenk ist bereit! Jetzt abholen!"
+            case "fr":
+                content.body = "🎁 Votre cadeau quotidien de gemmes et boosters est prêt ! Récupérez-le vite !"
+            case "pt":
+                content.body = "🎁 Seu presente diário de gemas e boosters está pronto! Entre e resgate!"
+            case "it":
+                content.body = "🎁 Il tuo regalo giornaliero di gemme e booster è pronto! Riscattalo subito!"
+            case "ru":
+                content.body = "🎁 Ваш ежедневный подарок с кристаллами и бустерами ждёт! Заберите сейчас!"
+            default:
+                content.body = "🎁 Your daily gems & boosters gift is ready! Hop in and claim your reward!"
+            }
             content.sound = .default
 
             var dateComponents = DateComponents()
@@ -426,8 +516,8 @@ class ViewController: UIViewController, WKScriptMessageHandler, WKNavigationDele
                 print("✅ Game Center: Authenticated successfully as \(localPlayer.displayName)")
                 if #available(iOS 14.0, *) {
                     GKAccessPoint.shared.location = .topLeading
-                    GKAccessPoint.shared.showHighlights = true
-                    GKAccessPoint.shared.isActive = true
+                    GKAccessPoint.shared.showHighlights = false
+                    GKAccessPoint.shared.isActive = false
                 }
             } else {
                 if let error = error {

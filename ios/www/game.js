@@ -747,7 +747,9 @@ class GridoriaGame {
             if (navBar) navBar.classList.remove('hidden');
             const modal = document.getElementById('modal-shop');
             const shopGemsVal = document.getElementById('shop-gems-val');
-            if (shopGemsVal) shopGemsVal.innerText = this.gems.toLocaleString('tr-TR');
+            if (shopGemsVal) shopGemsVal.innerText = this.formatNum(this.gems);
+            this.applyProductPrices(window.cachedStorePrices);
+            if (typeof NativeBridge !== 'undefined' && typeof NativeBridge.requestProductPrices === 'function') NativeBridge.requestProductPrices();
             if (modal) modal.classList.remove('hidden');
         };
 
@@ -771,7 +773,7 @@ class GridoriaGame {
                     if (typeof NativeBridge !== 'undefined' && (NativeBridge.isIOS() || NativeBridge.isAndroid())) {
                         NativeBridge.triggerHaptic('medium');
                         const storeName = NativeBridge.isIOS() ? 'Apple' : 'Google Play';
-                        this.showToast(`${storeName} ile satın alma başlatılıyor...`, '⏳', 'BEKLEYİN');
+                        this.showToast(this.t('toast_starting_purchase', { store: storeName }), '⏳', this.t('toast_wait_title'));
                         NativeBridge.buyProduct(productId);
                         return;
                     }
@@ -791,24 +793,24 @@ class GridoriaGame {
             if (buyBtn && cost > 0) {
                 buyBtn.addEventListener('click', () => {
                     if (this.gems < cost) {
-                        this.showToast(`Yetersiz Elmas! Bu joker paketi için ${cost} 💎 gerekiyor.`, '⚠️', 'YETERSIZ ELMAS');
+                        this.showToast(this.t('toast_not_enough_gems_pack', { cost }), '⚠️', this.t('toast_not_enough_gems_title'));
                         return;
                     }
                     if (this.deductGems(cost)) {
                         const shopGemsVal = document.getElementById('shop-gems-val');
-                        if (shopGemsVal) shopGemsVal.innerText = this.gems.toLocaleString('tr-TR');
+                        if (shopGemsVal) shopGemsVal.innerText = this.formatNum(this.gems);
 
                         if (typeof powerups !== 'undefined' && typeof powerups.addFreeCount === 'function') {
                             if (boosterType === 'mega') {
                                 powerups.addFreeCount('hammer', 3);
                                 powerups.addFreeCount('bomb', 3);
                                 powerups.addFreeCount('swap', 3);
-                                this.showToast('Süper Joker Paketi Eklendi! (3x UFO, 3x Dron, 3x Değiştirici)', '⚡', 'PAKET KAZANILDI');
+                                this.showToast(this.t('toast_booster_pack_mega'), '⚡', this.t('toast_pack_won_title'));
                             } else {
                                 powerups.addFreeCount(boosterType, count);
-                                const nameMap = { hammer: 'UFO', bomb: 'Dron', swap: 'Değiştirici', shrink: 'Küçült' };
+                                const nameMap = { hammer: this.t('ufo_label'), bomb: this.t('drone_label'), swap: this.t('booster_swap'), shrink: 'Shrink' };
                                 const iconMap = { hammer: '🛸', bomb: '🎯', swap: '🔄', shrink: '🧪' };
-                                this.showToast(`${count}x ${nameMap[boosterType] || boosterType} Envanterinize Eklendi!`, iconMap[boosterType] || '🎁', 'JOKER EKLENDİ');
+                                this.showToast(this.t('toast_booster_added', { count, name: nameMap[boosterType] || boosterType }), iconMap[boosterType] || '🎁', this.t('toast_booster_added_title'));
                             }
                         }
                     }
@@ -822,7 +824,7 @@ class GridoriaGame {
             if (typeof NativeBridge !== 'undefined' && (NativeBridge.isIOS() || NativeBridge.isAndroid())) {
                 NativeBridge.triggerHaptic('medium');
                 const storeName = NativeBridge.isIOS() ? 'Apple' : 'Google Play';
-                this.showToast(`${storeName} ile satın alma başlatılıyor...`, '⏳', 'BEKLEYİN');
+                this.showToast(this.t('toast_starting_purchase', { store: storeName }), '⏳', this.t('toast_wait_title'));
                 NativeBridge.buyProduct(productId);
                 return;
             }
@@ -846,7 +848,7 @@ class GridoriaGame {
             if (typeof NativeBridge !== 'undefined' && (NativeBridge.isIOS() || NativeBridge.isAndroid())) {
                 NativeBridge.triggerHaptic('medium');
                 const storeName = NativeBridge.isIOS() ? 'Apple' : 'Google Play';
-                this.showToast(`${storeName} ile satın alma başlatılıyor...`, '⏳', 'BEKLEYİN');
+                this.showToast(this.t('toast_starting_purchase', { store: storeName }), '⏳', this.t('toast_wait_title'));
                 NativeBridge.buyProduct(productId);
                 return;
             }
@@ -859,7 +861,7 @@ class GridoriaGame {
             if (typeof NativeBridge !== 'undefined' && (NativeBridge.isIOS() || NativeBridge.isAndroid())) {
                 NativeBridge.triggerHaptic('medium');
                 const storeName = NativeBridge.isIOS() ? 'Apple' : 'Google Play';
-                this.showToast(`${storeName} ile satın alma başlatılıyor...`, '⏳', 'BEKLEYİN');
+                this.showToast(this.t('toast_starting_purchase', { store: storeName }), '⏳', this.t('toast_wait_title'));
                 NativeBridge.buyProduct(productId);
                 return;
             }
@@ -872,11 +874,11 @@ class GridoriaGame {
             if (typeof NativeBridge !== 'undefined' && (NativeBridge.isIOS() || NativeBridge.isAndroid())) {
                 NativeBridge.triggerHaptic('medium');
                 const storeName = NativeBridge.isIOS() ? 'Apple' : 'Google Play';
-                this.showToast(`Satın alımlarınız ${storeName} üzerinden kontrol ediliyor...`, '⏳', 'GERİ YÜKLEME');
+                this.showToast(this.t('toast_restoring', { store: storeName }), '⏳', this.t('toast_restore_title'));
                 NativeBridge.restorePurchases();
                 return;
             }
-            this.showToast('Satın alımlarınız kontrol edildi ve güncellendi! 👑', '✅', 'GERİ YÜKLENDİ');
+            this.showToast(this.t('toast_restored_dev'), '✅', this.t('toast_restored_done_title'));
         });
 
         // 🎮 Google Play Games & Store Review Handlers
@@ -892,7 +894,7 @@ class GridoriaGame {
                 NativeBridge.triggerHaptic('medium');
                 NativeBridge.requestInAppReview();
             } else {
-                this.showToast('Teşekkürler! Oyunumuzu puanladığınız için mutluyuz ⭐', '⭐');
+                this.showToast(this.t('toast_rate_thanks'), '⭐');
             }
         });
 
@@ -906,10 +908,10 @@ class GridoriaGame {
         listen('btn-check-updates', 'click', () => {
             if (typeof NativeBridge !== 'undefined' && typeof NativeBridge.checkForUpdates === 'function') {
                 NativeBridge.triggerHaptic('light');
-                this.showToast('Google Play güncellemeleri kontrol ediliyor...', '🔄', 'KONTROL');
+                this.showToast(this.t('toast_update_checking'), '🔄', this.t('toast_update_check_title'));
                 NativeBridge.checkForUpdates();
             } else {
-                this.showToast('En güncel Gridoria sürümünü kullanıyorsunuz! ✅', '✅');
+                this.showToast(this.t('toast_update_latest'), '✅');
             }
         });
 
@@ -1044,7 +1046,9 @@ class GridoriaGame {
                 document.querySelectorAll('.lb-tab').forEach(t => t.classList.remove('active'));
                 tab.classList.add('active');
                 const mode = tab.dataset.lb || 'all';
+                this.currentLeaderboardMode = mode;
                 this.updateLeaderboardDisplay(mode);
+                this.updateWeeklyCountdown();
             });
         });
 
@@ -1388,7 +1392,7 @@ class GridoriaGame {
             if (this.isNextTilePeekActive()) {
                 const remSecs = this.getPeekTimeRemainingSecs();
                 const timerStr = this.formatPeekTimer(remSecs);
-                this.showToast(`Sıradaki Taş Görünürlüğü Aktif! (${timerStr} kaldı)`, '👁️', 'AKTİF ÖZELLİK');
+                this.showToast(this.t('toast_peek_active', { time: timerStr }), '👁️', this.t('toast_active_feature_title'));
             } else {
                 const modal = document.getElementById('modal-peek-unlock');
                 if (modal) modal.classList.remove('hidden');
@@ -1451,7 +1455,7 @@ class GridoriaGame {
             }
 
             if (this.gems < 500) {
-                this.showToast('Yetersiz Mücevher! (Gerekli: 💎 500)', '⚠️');
+                this.showToast(this.t('toast_not_enough_gems_feature', { cost: 500 }), '⚠️', this.t('toast_not_enough_gems_title'));
                 return;
             }
             if (this.deductGems(500)) {
@@ -1520,10 +1524,10 @@ class GridoriaGame {
         listen('btn-reset-data', 'click', () => {
             this.showConfirmDialog({
                 icon: '🔄',
-                title: 'Oyun İlerlemesini Sıfırla',
-                desc: 'Oyun ilerlemeniz ve tahtanız sıfırlansın mı? (Elmaslarınız korunacaktır)',
-                okText: 'EVET, SIFIRLA',
-                cancelText: 'İPTAL',
+                title: this.t('reset_confirm_title'),
+                desc: this.t('reset_confirm_desc'),
+                okText: this.t('yes_reset'),
+                cancelText: this.t('cancel'),
                 okBtnBg: 'linear-gradient(135deg, #ef4444, #dc2626)',
                 onConfirm: () => {
                     this.safeRemove('gridoria_highscore');
@@ -1534,7 +1538,7 @@ class GridoriaGame {
                     this.resetGame();
                     this.updateUI();
                     this.updateMainMenuStats();
-                    this.showToast('Oyun sıfırlandı! Elmaslarınız korundu 💎', '🔄', 'SIFIRLANDI');
+                    this.showToast(this.t('toast_reset_done'), '🔄', this.t('toast_reset_title'));
                     const modal = document.getElementById('modal-settings');
                     if (modal) modal.classList.add('hidden');
                     setActiveNavTab('home');
@@ -1581,6 +1585,67 @@ class GridoriaGame {
             }
         });
 
+        // Music & Notifications toggles
+        listen('btn-toggle-music-card', 'click', () => {
+            if (typeof sounds !== 'undefined' && typeof sounds.toggleMusic === 'function') {
+                sounds.toggleMusic();
+            }
+            this.updateExtraSettingsUI();
+        });
+
+        listen('btn-toggle-notif-card', 'click', () => {
+            const cur = this.safeGet('gridoria_notifications_enabled') !== 'false';
+            const next = !cur;
+            this.safeSet('gridoria_notifications_enabled', next ? 'true' : 'false');
+            if (typeof NativeBridge !== 'undefined' && typeof NativeBridge.setNotificationsEnabled === 'function') {
+                NativeBridge.setNotificationsEnabled(next);
+            }
+            this.updateExtraSettingsUI();
+        });
+
+        // Manual 8-language switcher pills
+        document.querySelectorAll('.lang-pill-btn[data-lang-code]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const code = btn.getAttribute('data-lang-code');
+                if (code && window.i18n && typeof window.i18n.setLanguage === 'function') {
+                    window.i18n.setLanguage(code);
+                }
+            });
+        });
+
+        // Privacy policy modal
+        listen('btn-privacy-policy', 'click', () => {
+            const pm = document.getElementById('modal-privacy-policy');
+            if (pm) pm.classList.remove('hidden');
+        });
+        listen('btn-close-privacy', 'click', () => {
+            const pm = document.getElementById('modal-privacy-policy');
+            if (pm) pm.classList.add('hidden');
+        });
+
+        // Share score button on Game Over
+        listen('btn-share-score', 'click', () => {
+            const text = this.t('share_text', {
+                score: this.formatNum(this.score),
+                tile: this.formatTileVal(this.getMaxTileOnBoard() || this.bestTile)
+            });
+            if (typeof NativeBridge !== 'undefined' && typeof NativeBridge.shareScore === 'function') {
+                const shared = NativeBridge.shareScore('Gridoria', text);
+                if (!shared) this.showToast(this.t('copied_score'), '📋');
+            } else {
+                this.showToast(this.t('copied_score'), '📋');
+            }
+        });
+
+        // App update banner confirm button
+        listen('btn-apply-app-update', 'click', () => {
+            if (typeof NativeBridge !== 'undefined' && typeof NativeBridge.completeAppUpdate === 'function') {
+                NativeBridge.completeAppUpdate();
+            }
+        });
+
+        this.updateExtraSettingsUI();
+        this.updateWeeklyCountdown();
         setTimeout(() => this.showDailyRewardIfAvailable(), 350);
     }
 
@@ -1642,6 +1707,9 @@ class GridoriaGame {
         this.updateBannerVisibility();
         this.initMenuDemoAnimation();
         this.checkAndShowStarterOffer();
+        if (typeof NativeBridge !== 'undefined' && typeof NativeBridge.setGameCenterBadgeVisible === 'function') {
+            NativeBridge.setGameCenterBadgeVisible(true);
+        }
     }
 
     checkAndShowStarterOffer() {
@@ -1735,6 +1803,17 @@ class GridoriaGame {
         const navBar = document.getElementById('bottom-nav-bar');
         if (menuView) menuView.classList.add('hidden');
         if (gameView) gameView.classList.remove('hidden');
+        if (typeof NativeBridge !== 'undefined' && typeof NativeBridge.setGameCenterBadgeVisible === 'function') {
+            NativeBridge.setGameCenterBadgeVisible(false);
+        }
+        const obTip = document.getElementById('gameplay-onboarding-tip');
+        if (obTip) {
+            const doneShots = parseInt(this.safeGet('gridoria_onboarding_shots') || '0', 10);
+            obTip.classList.toggle('hidden', doneShots >= 2);
+        }
+        if (typeof powerups !== 'undefined' && typeof powerups.updateFreeBadges === 'function') {
+            powerups.updateFreeBadges();
+        }
         if (navBar) navBar.classList.add('hidden');
         this.updateBannerVisibility();
     }
@@ -1749,11 +1828,11 @@ class GridoriaGame {
             const heroLabel = document.querySelector('.hero-block-label');
             const playBtnText = document.querySelector('.play-btn-text');
 
-            if (menuHigh) menuHigh.innerText = this.highScore.toLocaleString('tr-TR');
-            if (menuGems) menuGems.innerText = this.gems.toLocaleString('tr-TR');
-            if (menuTopGems) menuTopGems.innerText = this.gems.toLocaleString('tr-TR');
+            if (menuHigh) menuHigh.innerText = this.formatNum(this.highScore);
+            if (menuGems) menuGems.innerText = this.formatNum(this.gems);
+            if (menuTopGems) menuTopGems.innerText = this.formatNum(this.gems);
             const shopGemsVal = document.getElementById('shop-gems-val');
-            if (shopGemsVal) shopGemsVal.innerText = this.gems.toLocaleString('tr-TR');
+            if (shopGemsVal) shopGemsVal.innerText = this.formatNum(this.gems);
 
             const activeState = this.getActiveGameState();
             let hasActive = false;
@@ -1890,6 +1969,7 @@ class GridoriaGame {
         const runStep = () => {
             const menuView = document.getElementById('main-menu-view');
             if (!menuView || menuView.classList.contains('hidden')) return;
+            if (document.hidden || document.querySelector('.modal-overlay:not(.hidden)')) return;
             if (isAnimating) return;
 
             isAnimating = true;
@@ -1943,11 +2023,10 @@ class GridoriaGame {
                     if (targetVal) targetVal.innerText = currentTargetVal.toString();
                     updateTileStyle(targetTile, currentTargetVal);
                     
-                    // Birleşme efekti
+                    // Birleşme efekti (sessiz/titreşimsiz: ana menü demosu telefonu titretmemeli)
                     targetTile.classList.remove('merge-pop');
                     void targetTile.offsetWidth;
                     targetTile.classList.add('merge-pop');
-                    if (typeof effects !== 'undefined') effects.triggerHaptic(currentTargetVal >= 256 ? 'heavy' : 'medium');
 
                     // Bir sonraki fırlatıcı taşını güncelle
                     if (launcherVal) launcherVal.innerText = currentTargetVal.toString();
@@ -2009,20 +2088,24 @@ class GridoriaGame {
             const nameEl = document.getElementById('profile-display-name');
             const avatarCircle = document.querySelector('.profile-avatar-circle');
 
-            if (hsEl) hsEl.innerText = this.highScore.toLocaleString('tr-TR');
+            if (hsEl) hsEl.innerText = this.formatNum(this.highScore);
             if (btEl) btEl.innerText = this.formatTileVal(this.bestTile);
-            if (mgEl) mgEl.innerText = (this.missionProgress ? (this.missionProgress.merges || 0) : 0).toLocaleString('tr-TR');
-            if (gmEl) gmEl.innerText = `${this.gems.toLocaleString('tr-TR')} 💎`;
-            if (topGemsEl) topGemsEl.innerText = this.gems.toLocaleString('tr-TR');
+            if (mgEl) mgEl.innerText = this.formatNum(this.missionProgress ? (this.missionProgress.merges || 0) : 0);
+            if (gmEl) gmEl.innerText = `${this.formatNum(this.gems)} 💎`;
+            if (topGemsEl) topGemsEl.innerText = this.formatNum(this.gems);
             if (nameEl) {
-                nameEl.innerHTML = `${this.username || 'wlzby'} <span style="font-size: 14px; cursor: pointer; opacity: 0.8;" id="btn-edit-username-pen" title="İsim ve Fotoğraf Değiştir">✏️</span>`;
-                const penBtn = document.getElementById('btn-edit-username-pen');
-                if (penBtn) {
-                    penBtn.onclick = (e) => {
-                        if (e) e.stopPropagation();
-                        this.openEditProfileModal(false);
-                    };
-                }
+                nameEl.textContent = '';
+                const nameText = document.createTextNode((this.username || `${this.t('guest_prefix')}4982`) + ' ');
+                const penBtn = document.createElement('span');
+                penBtn.id = 'btn-edit-username-pen';
+                penBtn.style.cssText = 'font-size: 14px; cursor: pointer; opacity: 0.8;';
+                penBtn.textContent = '✏️';
+                penBtn.onclick = (e) => {
+                    if (e) e.stopPropagation();
+                    this.openEditProfileModal(false);
+                };
+                nameEl.appendChild(nameText);
+                nameEl.appendChild(penBtn);
             }
             if (avatarCircle) this.renderAvatarElement(avatarCircle, this.userAvatar);
         } catch (e) {
@@ -2069,10 +2152,10 @@ class GridoriaGame {
         const applyBtn = document.getElementById('btn-apply-crop');
 
         if (titleEl) {
-            titleEl.innerText = targetType === 'avatar' ? '✂️ Profil Çemberini Ayarla' : '✂️ Arka Plan Fotoğrafını Ayarla';
+            titleEl.innerText = this.t(targetType === 'avatar' ? 'crop_title_avatar' : 'crop_title_bg');
         }
         if (applyBtn) {
-            applyBtn.innerText = targetType === 'avatar' ? '✨ Profil Resmini Kaydet' : '✨ Arka Plan Temasını Uygula';
+            applyBtn.innerText = this.t(targetType === 'avatar' ? 'crop_apply_avatar' : 'crop_apply_bg');
         }
         if (frameEl) {
             frameEl.classList.toggle('avatar-mode', targetType === 'avatar');
@@ -2173,7 +2256,7 @@ class GridoriaGame {
                 effects.triggerHaptic('heavy');
                 effects.showConfetti();
             }
-            this.setStatus('📸 Profil Fotoğrafınız Çerçeveye Göre Kaydedildi!', 'merge');
+            this.setStatus(this.t('status_avatar_saved'), 'merge');
         } else {
             this.safeSet('gridoria_custom_bg', croppedDataUrl);
             this.currentBgTheme = 'custom';
@@ -2189,7 +2272,7 @@ class GridoriaGame {
             if (modalConfirm) modalConfirm.classList.add('hidden');
 
             if (typeof sounds !== 'undefined') sounds.playLevelUp();
-            this.setStatus('✨ Özel Fotoğraf Arka Planınız Başarıyla Uygulandı!', 'merge');
+            this.setStatus(this.t('status_custom_bg_applied'), 'merge');
         }
     }
 
@@ -2220,9 +2303,9 @@ class GridoriaGame {
             if (icon) icon.style.display = 'none';
             if (badge) {
                 if (this.isVip) {
-                    badge.innerHTML = 'DEĞİŞTİR 👑';
+                    badge.innerText = `${this.t('change_label')} 👑`;
                 } else {
-                    badge.innerHTML = 'DEĞİŞTİR (💎500)';
+                    badge.innerText = `${this.t('change_label')} (💎500)`;
                 }
             }
         }
@@ -2231,7 +2314,7 @@ class GridoriaGame {
     saveProfileData() {
         const inputUser = document.getElementById('input-username');
         let newName = inputUser ? inputUser.value.trim() : '';
-        if (!newName) newName = `Oyuncu_${Math.floor(1000 + Math.random() * 9000)}`;
+        if (!newName) newName = `${this.t('player_prefix')}${Math.floor(1000 + Math.random() * 9000)}`;
 
         this.username = newName;
         this.userAvatar = this.selectedAvatarTemp || '🧙‍♂️';
@@ -2253,10 +2336,10 @@ class GridoriaGame {
                 effects.triggerHaptic('heavy');
                 effects.showConfetti();
             }
-            this.setStatus('🎁 +25 💎 Profil Hediye Elması Hesabınıza Eklendi!', 'merge');
+            this.setStatus(this.t('status_profile_bonus_gem'), 'merge');
         } else {
             if (typeof sounds !== 'undefined') sounds.playPop();
-            this.setStatus('✏️ Profil Bilgileriniz Başarıyla Güncellendi!', 'normal');
+            this.setStatus(this.t('status_profile_updated'), 'normal');
         }
 
         this.updateProfileModalStats();
@@ -2266,7 +2349,8 @@ class GridoriaGame {
     }
 
     generateMockLeaderboardData(mode = 'all') {
-        const names = [
+        const isTr = window.i18n && window.i18n.getLang() === 'tr';
+        const names = isTr ? [
             'EfsaneEjder', 'Bozkurt', 'AslanKral', 'Şimşek', 'KaraKartal', 
             'Kaplan99', 'ZirveTekniği', 'BulmacaUstadı', 'Gökbörü', 'NeonKnight', 
             'Rüzgar', 'TacticMaster', 'Fırtına', 'BıçakGibi', 'Karakalem', 
@@ -2277,6 +2361,17 @@ class GridoriaGame {
             'YıldızTozu', 'MaviEjder', 'SonSamuray', 'FırtınaKuşu', 'TitanV', 
             'PusluDere', 'DerinKuyu', 'Sihirbaz', 'Vortex', 'GölgeKral', 
             'AtomKarınca', 'BüyükUsta', 'AteşFırtınası', 'ZirveŞampiyonu'
+        ] : [
+            'Alex_99', 'LunaStar', 'Kaito_JP', 'Marco_IT', 'Elena_V',
+            'PixelKing', 'NovaBlast', 'NeonKnight', 'TacticMaster', 'ApexHunter',
+            'CyberRex', 'SkyWalker', 'blazeX', 'StormBringer', 'Matrix42',
+            'ShadowFox', 'TurboMax', 'QuantumBit', 'ZenMaster', 'ironClad',
+            'Hyperion', 'VortexPro', 'FrostBite', 'SolarFlare', 'CrystalEye',
+            'Phoenix99', 'AlphaWolf', 'OmegaZero', 'SonicDash', 'LaserBeam',
+            'StarDust', 'BlueDragon', 'LastSamurai', 'ThunderBird', 'TitanV',
+            'MistyCreek', 'DeepCore', 'WizardPro', 'NebulaX', 'ShadowKing',
+            'AtomAnt', 'GrandMaster', 'FireStorm', 'PeakChamp', 'Orbit88',
+            'Valkyrie', 'BoltStrike', 'EchoPrime', 'InfinityOne'
         ];
 
         const avatars = [
@@ -2307,7 +2402,7 @@ class GridoriaGame {
         const userScore = this.highScore || 0;
         const userTile = this.bestTile || 1024;
         list.push({
-            name: this.username || 'Misafir_4982',
+            name: this.username || `${this.t('guest_prefix')}4982`,
             avatar: this.userAvatar || '🧙‍♂️',
             score: userScore,
             tile: userTile,
@@ -2392,7 +2487,7 @@ class GridoriaGame {
             const hasUser = realPlayers.some(p => p.isUser);
             if (!hasUser) {
                 realPlayers.push({
-                    name: this.username || 'Misafir_4982',
+                    name: this.username || `${this.t('guest_prefix')}4982`,
                     avatar: this.userAvatar || '🧙‍♂️',
                     score: this.highScore || 0,
                     tile: this.bestTile || 1024,
@@ -2425,7 +2520,7 @@ class GridoriaGame {
             const podiumContainer = document.querySelector('.podium-container');
 
             const userEntry = data.find(d => d.isUser) || { score: this.highScore, rank: 2 };
-            const displayScore = userEntry.score.toLocaleString('tr-TR');
+            const displayScore = this.formatNum(userEntry.score);
             if (lbHeaderScore) lbHeaderScore.innerText = displayScore;
 
             // Render Podium (Ranks 1, 2, 3)
@@ -2438,24 +2533,24 @@ class GridoriaGame {
                     <div class="podium-card rank-2-card">
                         <div class="podium-crown">🥈</div>
                         <div class="podium-avatar" id="podium-avatar-2"></div>
-                        <div class="podium-name">${top2.name} ${top2.isUser ? '(Sen)' : ''}</div>
-                        <div class="podium-score">${top2.score.toLocaleString('tr-TR')}</div>
+                        <div class="podium-name">${top2.name} ${top2.isUser ? this.t('lb_you') : ''}</div>
+                        <div class="podium-score">${this.formatNum(top2.score)}</div>
                         <div class="podium-tile">${this.formatTileVal(top2.tile)}</div>
                         <div class="podium-base base-2">2</div>
                     </div>
                     <div class="podium-card rank-1-card">
                         <div class="podium-crown">👑</div>
                         <div class="podium-avatar" id="podium-avatar-1"></div>
-                        <div class="podium-name">${top1.name} ${top1.isUser ? '(Sen)' : ''}</div>
-                        <div class="podium-score">${top1.score.toLocaleString('tr-TR')}</div>
+                        <div class="podium-name">${top1.name} ${top1.isUser ? this.t('lb_you') : ''}</div>
+                        <div class="podium-score">${this.formatNum(top1.score)}</div>
                         <div class="podium-tile">${this.formatTileVal(top1.tile)}</div>
                         <div class="podium-base base-1">1</div>
                     </div>
                     <div class="podium-card rank-3-card">
                         <div class="podium-crown">🥉</div>
                         <div class="podium-avatar" id="podium-avatar-3"></div>
-                        <div class="podium-name">${top3.name} ${top3.isUser ? '(Sen)' : ''}</div>
-                        <div class="podium-score">${top3.score.toLocaleString('tr-TR')}</div>
+                        <div class="podium-name">${top3.name} ${top3.isUser ? this.t('lb_you') : ''}</div>
+                        <div class="podium-score">${this.formatNum(top3.score)}</div>
                         <div class="podium-tile">${this.formatTileVal(top3.tile)}</div>
                         <div class="podium-base base-3">3</div>
                     </div>
@@ -2480,12 +2575,12 @@ class GridoriaGame {
                             <div class="lb-rank-badge ${badgeClass}">${item.rank}</div>
                             <span class="lb-avatar" data-user-avatar="${item.avatar}"></span>
                             <div class="lb-user-info">
-                                <span class="lb-name">${item.name} ${item.isUser ? '<span class="user-tag">(Sen)</span> <span class="lb-edit-icon-badge btn-lb-row-edit" title="İsmi Değiştir">✏️</span>' : ''}</span>
-                                <span class="lb-tile-tag">${this.formatTileVal(item.tile)} Blok</span>
+                                <span class="lb-name">${item.name} ${item.isUser ? `<span class="user-tag">${this.t('lb_you')}</span> <span class="lb-edit-icon-badge btn-lb-row-edit">✏️</span>` : ''}</span>
+                                <span class="lb-tile-tag">${this.formatTileVal(item.tile)} ${this.t('lb_block_suffix')}</span>
                             </div>
                             <div class="lb-score-box">
-                                <span class="lb-score-val">${item.score.toLocaleString('tr-TR')}</span>
-                                <small>puan</small>
+                                <span class="lb-score-val">${this.formatNum(item.score)}</span>
+                                <small>${this.t('points')}</small>
                             </div>
                         </div>
                     `;
@@ -2516,7 +2611,7 @@ class GridoriaGame {
                 if (stickyRank) stickyRank.innerText = `#${userEntry.rank}`;
                 if (stickyAvatar) this.renderAvatarElement(stickyAvatar, this.userAvatar);
                 if (stickyName) stickyName.innerText = userEntry.name;
-                if (stickyScore) stickyScore.innerText = userEntry.score.toLocaleString('tr-TR');
+                if (stickyScore) stickyScore.innerText = this.formatNum(userEntry.score);
 
                 if (stickyBar) {
                     if (userEntry.rank <= 5) {
@@ -2549,8 +2644,8 @@ class GridoriaGame {
     }
 
     updateScoreDisplay() {
-        if (this.scoreEl) this.scoreEl.innerText = this.score.toLocaleString('tr-TR');
-        if (this.highScoreEl) this.highScoreEl.innerText = this.highScore.toLocaleString('tr-TR');
+        if (this.scoreEl) this.scoreEl.innerText = this.formatNum(this.score);
+        if (this.highScoreEl) this.highScoreEl.innerText = this.formatNum(this.highScore);
     }
 
     savePreviousState() {
@@ -2606,7 +2701,15 @@ class GridoriaGame {
         this.isAnimating = true;
         this.mergedThisTurn = false;
         this.mergesThisTurn = 0;
-        this.setStatus(`Sütun ${col + 1} hedeflendi`, 'aiming');
+        this.setStatus(this.t('status_target_col', { col: col + 1 }), 'aiming');
+        const shots = parseInt(this.safeGet('gridoria_onboarding_shots') || '0', 10) + 1;
+        if (shots <= 3) {
+            this.safeSet('gridoria_onboarding_shots', String(shots));
+            if (shots >= 2) {
+                const tip = document.getElementById('gameplay-onboarding-tip');
+                if (tip) tip.classList.add('hidden');
+            }
+        }
 
         if (typeof effects !== 'undefined') effects.triggerHaptic('light');
 
@@ -2667,7 +2770,7 @@ class GridoriaGame {
                     this.updateUI();
                 }
                 this.checkGameOver();
-                if (!this.isAnimating) this.setStatus('Yeni hamle için bir sütuna dokun', 'ready');
+                if (!this.isAnimating) this.setStatus(this.t('status_ready_next'), 'ready');
             }, { r: targetRow, c: col });
         }, 230);
     }
@@ -2778,7 +2881,7 @@ class GridoriaGame {
         const DURATION_MS = 10 * 60 * 1000; // 10 minutes
 
         if (this.gems < UNLOCK_COST) {
-            this.showToast(`Yetersiz Elmas! Bu özellik için ${UNLOCK_COST} 💎 gerekiyor.`, '⚠️', 'UYARI');
+            this.showToast(this.t('toast_not_enough_gems_feature', { cost: UNLOCK_COST }), '⚠️', this.t('toast_warn_title'));
             if (modal) modal.classList.add('hidden');
             return;
         }
@@ -2788,7 +2891,7 @@ class GridoriaGame {
             this.safeSet('gridoria_next_peek_until', this.nextTilePeekUntil.toString());
             if (modal) modal.classList.add('hidden');
             this.updateShooterTiles();
-            this.showToast('10 Dakika Sıradaki Taş Görünürlüğü Açıldı! 🔮', '🔮', 'ÖZELLİK AÇILDI');
+            this.showToast(this.t('toast_peek_unlocked'), '🔮', this.t('toast_feature_unlocked'));
             if (typeof sounds !== 'undefined') sounds.playLevelUp();
             if (typeof effects !== 'undefined') effects.triggerHaptic('heavy');
         }
@@ -2802,7 +2905,7 @@ class GridoriaGame {
         this.safeSet('gridoria_next_peek_until', this.nextTilePeekUntil.toString());
         if (modal) modal.classList.add('hidden');
         this.updateShooterTiles();
-        this.showToast('10 Dakika Sıradaki Taş Görünürlüğü ÜCRETSIZ Açıldı! 📺', '📺', 'REKLAM ÖDÜLÜ');
+        this.showToast(this.t('toast_peek_free_unlocked'), '📺', this.t('toast_ad_reward'));
         if (typeof sounds !== 'undefined') sounds.playLevelUp();
         if (typeof effects !== 'undefined') effects.triggerHaptic('heavy');
     }
@@ -3110,14 +3213,27 @@ class GridoriaGame {
                 }
 
                 this.showToast(
-                    `🎉 SÜPER GİDİYORSUN!\n${this.formatTileVal(reachedGoal)} Hedefine Ulaşıldı! (+${extraGems} 💎 Ekstra Ödül Kazandın)\nYeni Hedef: ${this.formatTileVal(this.currentTargetGoal)}!`, 
-                    '🎯', 
-                    'HEDEF ULAŞILDI!'
+                    this.t('toast_target_reached_body', {
+                        reached: this.formatTileVal(reachedGoal),
+                        gems: extraGems,
+                        next: this.formatTileVal(this.currentTargetGoal)
+                    }),
+                    '🎯',
+                    this.t('toast_target_reached_title')
                 );
             }
 
             if (typeof sounds !== 'undefined') sounds.playMerge(this.mergesThisTurn + (this.comboMultiplier > 1 ? 2 : 0));
-            if (typeof effects !== 'undefined') effects.triggerHaptic('medium');
+            if (typeof effects !== 'undefined') effects.triggerHaptic(this.comboMultiplier >= 3 ? 'heavy' : 'medium');
+            if (this.comboMultiplier >= 3 || this.mergesThisTurn >= 2) {
+                const bw = document.querySelector('.grid-board-wrapper');
+                if (bw) {
+                    bw.classList.remove('board-combo-shake');
+                    void bw.offsetWidth;
+                    bw.classList.add('board-combo-shake');
+                    setTimeout(() => bw.classList.remove('board-combo-shake'), 260);
+                }
+            }
 
             const color = this.getTileColorHex(newVal);
 
@@ -3142,7 +3258,7 @@ class GridoriaGame {
 
                     const isFever = typeof this.isFeverActive !== 'undefined' && this.isFeverActive;
                     const scoreText = isFever
-                        ? `+${pointsGained} ATEŞ x2!`
+                        ? this.t('popup_fever_x2', { pts: pointsGained })
                         : this.comboMultiplier > 1 ? `+${pointsGained} x${this.comboMultiplier}!` : `+${pointsGained}`;
                     effects.showScorePopup(popupX, popupY, scoreText, isFever);
                 }
@@ -3226,15 +3342,103 @@ class GridoriaGame {
                 this.bumpScoreDisplay();
             }
             this.lastDisplayedScore = this.score;
-            this.scoreEl.innerText = this.score.toLocaleString('tr-TR');
+            this.scoreEl.innerText = this.formatNum(this.score);
         }
-        if (this.highScoreEl) this.highScoreEl.innerText = this.highScore.toLocaleString('tr-TR');
-        if (this.gemsEl) this.gemsEl.innerText = this.gems;
+        if (this.highScoreEl) this.highScoreEl.innerText = this.formatNum(this.highScore);
+        if (this.gemsEl) this.gemsEl.innerText = this.formatNum(this.gems);
         const shopGemsVal = document.getElementById('shop-gems-val');
-        if (shopGemsVal) shopGemsVal.innerText = this.gems.toLocaleString('tr-TR');
+        if (shopGemsVal) shopGemsVal.innerText = this.formatNum(this.gems);
 
         this.recalculateTargetGoal();
         this.renderMetaProgress();
+    }
+
+    t(key, params = {}) {
+        return (window.i18n && typeof window.i18n.t === 'function') ? window.i18n.t(key, params) : key;
+    }
+
+    formatNum(val) {
+        const locale = (window.i18n && typeof window.i18n.getLocale === 'function') ? window.i18n.getLocale() : 'en-US';
+        return Number(val || 0).toLocaleString(locale);
+    }
+
+    applyProductPrices(pricesMap) {
+        const isTr = window.i18n && window.i18n.getLang() === 'tr';
+        const defaults = isTr
+            ? {
+                'com.mawelly.gridoria.gems100': '₺29.99',
+                'com.mawelly.gridoria.gems500': '₺99.99',
+                'com.mawelly.gridoria.gems1200': '₺199.99',
+                'com.mawelly.gridoria.gems3000': '₺399.99',
+                'com.mawelly.gridoria.starterpack': '₺49.99',
+                'com.mawelly.gridoria.vip': '₺299.99'
+            }
+            : {
+                'com.mawelly.gridoria.gems100': '$0.99',
+                'com.mawelly.gridoria.gems500': '$2.99',
+                'com.mawelly.gridoria.gems1200': '$5.99',
+                'com.mawelly.gridoria.gems3000': '$11.99',
+                'com.mawelly.gridoria.starterpack': '$1.49',
+                'com.mawelly.gridoria.vip': '$8.99'
+            };
+
+        const merged = Object.assign({}, defaults, pricesMap || {});
+        document.querySelectorAll('.store-price-label[data-product-id]').forEach(el => {
+            const pid = el.dataset.productId;
+            if (pid && merged[pid]) {
+                el.innerText = merged[pid];
+            }
+        });
+    }
+
+    updateExtraSettingsUI() {
+        const musicOn = (typeof sounds !== 'undefined' && typeof sounds.musicEnabled === 'boolean')
+            ? sounds.musicEnabled
+            : (this.safeGet('gridoria_music_enabled') !== 'false');
+        const musicCard = document.getElementById('btn-toggle-music-card');
+        const musicTitle = document.getElementById('text-music-title');
+        const musicIcon = document.getElementById('icon-music-state');
+        if (musicCard) {
+            musicCard.classList.toggle('active', musicOn);
+            musicCard.classList.toggle('off', !musicOn);
+        }
+        if (musicTitle) musicTitle.innerText = this.t(musicOn ? 'music_on' : 'music_off');
+        if (musicIcon) musicIcon.innerText = musicOn ? '🎵' : '🔇';
+
+        const notifOn = this.safeGet('gridoria_notifications_enabled') !== 'false';
+        const notifCard = document.getElementById('btn-toggle-notif-card');
+        const notifTitle = document.getElementById('text-notif-title');
+        const notifIcon = document.getElementById('icon-notif-state');
+        if (notifCard) {
+            notifCard.classList.toggle('active', notifOn);
+            notifCard.classList.toggle('off', !notifOn);
+        }
+        if (notifTitle) notifTitle.innerText = this.t(notifOn ? 'notif_on' : 'notif_off');
+        if (notifIcon) notifIcon.innerText = notifOn ? '🔔' : '🔕';
+
+        const curLang = (window.i18n && typeof window.i18n.getLang === 'function') ? window.i18n.getLang() : 'en';
+        document.querySelectorAll('.lang-pill-btn[data-lang-code]').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-lang-code') === curLang);
+        });
+    }
+
+    updateWeeklyCountdown() {
+        const el = document.getElementById('lb-weekly-countdown');
+        if (!el) return;
+        const isWeekly = (this.currentLeaderboardMode === 'weekly');
+        el.classList.toggle('hidden', !isWeekly);
+        if (!isWeekly) return;
+        const now = new Date();
+        const day = now.getDay(); // 0=Sun .. 6=Sat
+        const daysUntilMon = day === 0 ? 1 : (8 - day);
+        const nextMon = new Date(now);
+        nextMon.setDate(now.getDate() + daysUntilMon);
+        nextMon.setHours(0, 0, 0, 0);
+        const diff = Math.max(0, nextMon - now);
+        const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const m = Math.floor((diff / (1000 * 60)) % 60);
+        el.innerText = this.t('weekly_reset_label', { time: `${d}d ${h}h ${m}m` });
     }
 
     bumpScoreDisplay() {
@@ -3246,57 +3450,55 @@ class GridoriaGame {
         setTimeout(() => scoreBox.classList.remove('score-bump'), 220);
     }
 
-    renderMetaProgress() {
-        const goals = {
-            merges: [this.missionProgress.merges, 10, 5],
-            tile: [this.missionProgress.maxTile, 128, 8],
-            score: [this.missionProgress.score, 500, 8]
+    getMissionGoals() {
+        return {
+            merges: [this.missionProgress.merges, 10, 5, this.t('mission_merges', { count: 10 })],
+            tile: [this.missionProgress.maxTile, 128, 8, this.t('mission_tile', { tile: 128 })],
+            score: [this.missionProgress.score, 500, 8, this.t('mission_score', { score: 500 })]
         };
-        Object.entries(goals).forEach(([name, [value, target]]) => {
+    }
+
+    renderMetaProgress() {
+        const goals = this.getMissionGoals();
+        Object.entries(goals).forEach(([name, [value, target, reward, label]]) => {
             const valueEl = document.getElementById(`mission-${name === 'tile' ? 'tile' : name}`);
+            const labelEl = document.getElementById(`mission-label-${name === 'tile' ? 'tile' : name}`);
             const button = document.querySelector(`[data-mission="${name}"]`);
+            if (labelEl) labelEl.innerText = label;
             if (!valueEl || !button) return;
             valueEl.innerText = `${Math.min(value, target)}/${target}`;
             const claimed = this.missionProgress.claimed.includes(name);
             button.classList.toggle('ready', value >= target && !claimed);
             button.classList.toggle('claimed', claimed);
-            button.innerText = claimed ? 'ALINDI' : `+${goals[name][2]}`;
+            button.innerText = claimed ? this.t('mission_claimed_btn') : `+${reward}`;
         });
         const difficultyLabel = document.getElementById('difficulty-label');
         if (difficultyLabel) {
             const level = this.score >= 3500 ? 4 : this.score >= 1200 ? 3 : this.score >= 350 ? 2 : 1;
-            difficultyLabel.innerText = `SEVİYE ${level}`;
+            difficultyLabel.innerText = this.t('mission_level_label', { level });
         }
     }
 
     claimMission(name) {
-        const goals = {
-            merges: [this.missionProgress.merges, 10, 3, '10 Birleşme Yap'],
-            tile: [this.missionProgress.maxTile, 128, 5, '128 Taşını Yap'],
-            score: [this.missionProgress.score, 500, 5, '500 Skor Yap']
-        };
+        const goals = this.getMissionGoals();
         const [value, target, reward, label] = goals[name] || [0, 1, 0, name];
         if (value < target || this.missionProgress.claimed.includes(name)) return;
         this.missionProgress.claimed.push(name);
         this.addGems(reward);
-        this.showToast(`${label} Ödülü Alındı! (+${reward} 💎)`, '💎', 'ÖDÜL ALINDI');
-        this.setStatus(`Görev tamamlandı! +${reward} Elmas 💎`, 'ready');
+        this.showToast(this.t('mission_claimed_toast', { label, reward }), '💎', this.t('reward_claimed_title'));
+        this.setStatus(this.t('mission_claimed_status', { reward }), 'ready');
         this.renderMetaProgress();
     }
 
     checkMissionCompletion() {
-        const goals = {
-            merges: [this.missionProgress.merges, 10, 3, '10 Birleşme Görevi'],
-            tile: [this.missionProgress.maxTile, 128, 5, '128 Taşı Görevi'],
-            score: [this.missionProgress.score, 500, 5, '500 Skor Görevi']
-        };
+        const goals = this.getMissionGoals();
         Object.entries(goals).forEach(([name, [value, target, reward, label]]) => {
             const claimed = this.missionProgress.claimed.includes(name);
             const notified = this.missionProgress.notified.includes(name);
             if (value >= target && !claimed && !notified) {
                 this.missionProgress.notified.push(name);
-                this.showToast(`${label} Tamamlandı! (+${reward} 💎 Ödül Hazır)`, '🎯', '🎯 GÖREV TAMAMLANDI!');
-                this.setStatus(`🎯 Görev Hazır: +${reward} Elmas!`, 'ready');
+                this.showToast(this.t('mission_done_toast', { label, reward }), '🎯', this.t('mission_completed'));
+                this.setStatus(this.t('mission_done_ready_status', { reward }), 'ready');
                 if (typeof sounds !== 'undefined') sounds.playLevelUp();
                 if (typeof effects !== 'undefined') effects.triggerHaptic('success');
             }
@@ -3305,14 +3507,15 @@ class GridoriaGame {
     }
 
     getDailyRewardsConfig() {
+        const dLbl = this.t('drone_label');
         return [
-            { day: 1, gems: 5, hammer: 0, bomb: 0, title: 'Gün 1', label: '5 💎', icon: '💎' },
-            { day: 2, gems: 10, hammer: 1, bomb: 0, title: 'Gün 2', label: '10 💎 + 🛸', icon: '🛸' },
-            { day: 3, gems: 15, hammer: 0, bomb: 0, title: 'Gün 3', label: '15 💎', icon: '💎' },
-            { day: 4, gems: 15, hammer: 0, bomb: 1, title: 'Gün 4', label: '15 💎 + 🎯 Dron', icon: '🎯' },
-            { day: 5, gems: 20, hammer: 1, bomb: 0, title: 'Gün 5', label: '20 💎 + 🛸', icon: '🛸' },
-            { day: 6, gems: 25, hammer: 0, bomb: 1, title: 'Gün 6', label: '25 💎 + 🎯 Dron', icon: '🎯' },
-            { day: 7, gems: 40, hammer: 1, bomb: 1, title: 'Gün 7+ SÜPER PAKET', label: '40 💎 + 🛸 + 🎯', isMega: true }
+            { day: 1, gems: 5, hammer: 0, bomb: 0, title: this.t('daily_day_n', { n: 1 }), label: '5 💎', icon: '💎' },
+            { day: 2, gems: 10, hammer: 1, bomb: 0, title: this.t('daily_day_n', { n: 2 }), label: '10 💎 + 🛸', icon: '🛸' },
+            { day: 3, gems: 15, hammer: 0, bomb: 0, title: this.t('daily_day_n', { n: 3 }), label: '15 💎', icon: '💎' },
+            { day: 4, gems: 15, hammer: 0, bomb: 1, title: this.t('daily_day_n', { n: 4 }), label: `15 💎 + ${dLbl}`, icon: '🎯' },
+            { day: 5, gems: 20, hammer: 1, bomb: 0, title: this.t('daily_day_n', { n: 5 }), label: '20 💎 + 🛸', icon: '🛸' },
+            { day: 6, gems: 25, hammer: 0, bomb: 1, title: this.t('daily_day_n', { n: 6 }), label: `25 💎 + ${dLbl}`, icon: '🎯' },
+            { day: 7, gems: 40, hammer: 1, bomb: 1, title: this.t('daily_day_7'), label: '40 💎 + 🛸 + 🎯', isMega: true }
         ];
     }
 
@@ -3403,18 +3606,18 @@ class GridoriaGame {
 
         if (claimBtn) {
             if (state.claimedToday) {
-                claimBtn.innerText = 'ZATEN ALINDI ✔';
+                claimBtn.innerText = this.t('daily_already_btn');
                 claimBtn.classList.add('disabled');
             } else {
-                claimBtn.innerText = 'ÖDÜLÜ AL';
+                claimBtn.innerText = this.t('claim_reward');
                 claimBtn.classList.remove('disabled');
             }
         }
 
         if (subtitle) {
-            subtitle.innerText = state.claimedToday 
-                ? 'Bugünün ödülünü aldın! Sonraki ödül için sayacı takip et.' 
-                : 'Progress kaybedilecek bir gün kaybolmamalıdır.';
+            subtitle.innerText = state.claimedToday
+                ? this.t('daily_claimed_sub')
+                : this.t('daily_keep_streak_sub');
         }
     }
 
@@ -3422,6 +3625,13 @@ class GridoriaGame {
         if (this.dailyTimerInterval) clearInterval(this.dailyTimerInterval);
 
         const updateTimer = () => {
+            const timerValEl = document.getElementById('daily-timer-val');
+            if (!timerValEl) return;
+            const st = this.getDailyRewardState();
+            if (!st.claimedToday) {
+                timerValEl.innerText = this.t('daily_ready_label');
+                return;
+            }
             const now = new Date();
             const midnight = new Date();
             midnight.setHours(24, 0, 0, 0);
@@ -3430,11 +3640,7 @@ class GridoriaGame {
             const hours = String(Math.floor(diff / (1000 * 60 * 60))).padStart(2, '0');
             const minutes = String(Math.floor((diff / (1000 * 60)) % 60)).padStart(2, '0');
             const seconds = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
-
-            const timerValEl = document.getElementById('daily-timer-val');
-            if (timerValEl) {
-                timerValEl.innerText = `${hours} : ${minutes} : ${seconds}`;
-            }
+            timerValEl.innerText = `${hours} : ${minutes} : ${seconds}`;
         };
 
         updateTimer();
@@ -3442,6 +3648,12 @@ class GridoriaGame {
     }
 
     showDailyRewardIfAvailable() {
+        const gamesPlayed = parseInt(this.safeGet('gridoria_gameover_count') || '0', 10);
+        const seenIntro = this.safeGet('gridoria_seen_first_menu') === 'true';
+        if (!seenIntro && gamesPlayed === 0) {
+            this.safeSet('gridoria_seen_first_menu', 'true');
+            return;
+        }
         const state = this.getDailyRewardState();
         if (!state.claimedToday) {
             this.openDailyRewardModal();
@@ -3454,7 +3666,7 @@ class GridoriaGame {
 
         if (state.claimedToday) {
             if (modal) modal.classList.add('hidden');
-            this.showToast('Bugünkü ödülünüzü zaten aldınız! 🎁', '✔');
+            this.showToast(this.t('toast_daily_already'), '✔');
             return;
         }
 
@@ -3483,13 +3695,13 @@ class GridoriaGame {
         if (typeof sounds !== 'undefined') sounds.playLevelUp();
 
         // Toast feedback message
-        let rewardMsg = `Günlük Ödül Alındı! +${currentReward.gems} 💎`;
+        let rewardMsg = this.t('toast_daily_claimed', { gems: currentReward.gems });
         if (currentReward.hammer > 0 && currentReward.bomb > 0) {
-            rewardMsg = `EFSANEVİ ÖDÜL! +${currentReward.gems}💎 +1x🛸 +1x🎯 Dron`;
+            rewardMsg = this.t('toast_daily_mega', { gems: currentReward.gems });
         } else if (currentReward.hammer > 0) {
-            rewardMsg = `Günlük Ödül! +${currentReward.gems}💎 ve 1x 🛸 UFO!`;
+            rewardMsg = this.t('toast_daily_ufo', { gems: currentReward.gems });
         } else if (currentReward.bomb > 0) {
-            rewardMsg = `Günlük Ödül! +${currentReward.gems}💎 ve 1x 🎯 Dron!`;
+            rewardMsg = this.t('toast_daily_drone', { gems: currentReward.gems });
         }
 
         this.showToast(rewardMsg, '🎁');
@@ -3516,7 +3728,7 @@ class GridoriaGame {
                 thumb.style.backgroundPosition = 'center';
             }
             if (icon) icon.innerText = '📷';
-            if (badge) badge.innerText = 'DEĞİŞTİR 📷';
+            if (badge) badge.innerText = `${this.t('change_label')} 📷`;
         }
     }
 
@@ -3534,9 +3746,9 @@ class GridoriaGame {
                 thumb.style.backgroundPosition = 'center';
             }
             if (icon) icon.innerText = '📷';
-            if (badge) badge.innerText = isVip ? 'DEĞİŞTİR 👑' : 'DEĞİŞTİR (💎500)';
+            if (badge) badge.innerText = isVip ? `${this.t('change_label')} 👑` : `${this.t('change_label')} (💎500)`;
         } else {
-            if (badge) badge.innerText = isVip ? 'FOTO SEÇ 👑' : '💎 500';
+            if (badge) badge.innerText = isVip ? this.t('choose_photo_vip') : '💎 500';
         }
     }
 
@@ -3552,16 +3764,16 @@ class GridoriaGame {
 
         if (isVip) {
             if (iconEl) iconEl.innerText = '👑';
-            if (descEl) descEl.innerText = '👑 VIP Üyeliğiniz Aktif! Fotoğrafınızı istediğiniz kadar ücretsiz ve sınırsız değiştirebilirsiniz.';
-            if (labelEl) labelEl.innerText = 'VIP Ayrıcalığı:';
-            if (valEl) valEl.innerText = '👑 Sınırsız Ücretsiz';
-            if (buyBtn) buyBtn.innerText = '✨ Fotoğraf Seç (Ücretsiz)';
+            if (descEl) descEl.innerText = this.t('custom_bg_vip_desc');
+            if (labelEl) labelEl.innerText = this.t('custom_bg_vip_label');
+            if (valEl) valEl.innerText = this.t('custom_bg_vip_val');
+            if (buyBtn) buyBtn.innerText = this.t('custom_bg_vip_btn');
         } else {
             if (iconEl) iconEl.innerText = '📸';
-            if (descEl) descEl.innerText = 'Galerinizden yeni fotoğraf yüklemek veya değiştirmek için 500 Mücevher gereklidir. (VIP Üyeler sınırsız yükler).';
-            if (labelEl) labelEl.innerText = 'Yükleme Ücreti:';
-            if (valEl) valEl.innerText = '💎 500 Mücevher';
-            if (buyBtn) buyBtn.innerText = '✨ 500 💎 Ver & Fotoğraf Seç';
+            if (descEl) descEl.innerText = this.t('custom_bg_paid_desc');
+            if (labelEl) labelEl.innerText = this.t('upload_fee');
+            if (valEl) valEl.innerText = this.t('custom_bg_fee_val');
+            if (buyBtn) buyBtn.innerText = this.t('select_photo');
         }
 
         if (modal) modal.classList.remove('hidden');
@@ -3736,14 +3948,14 @@ class GridoriaGame {
                 const themeCost = 250;
                 this.showConfirmDialog({
                     icon: '🎨',
-                    title: 'Özel Tema Kilidini Aç',
-                    desc: `Kendi fotoğrafınızı arka plan yapma temasını 250 💎 karşılığında açmak istiyor musunuz?\n(Mevcut Elmasınız: ${this.gems.toLocaleString('tr-TR')} 💎)`,
-                    okText: '💎 250 SATIN AL',
-                    cancelText: 'VAZGEÇ',
+                    title: this.t('buy_custom_theme_title'),
+                    desc: this.t('buy_custom_theme_desc', { cost: themeCost, gems: this.formatNum(this.gems) }),
+                    okText: this.t('buy_250_btn'),
+                    cancelText: this.t('cancel_btn'),
                     okBtnBg: 'linear-gradient(135deg, #f59e0b, #d97706)',
                     onConfirm: () => {
                         if (this.gems < themeCost) {
-                            this.showToast(`Yetersiz Elmas! Bu özellik için ${themeCost} 💎 gerekiyor.`, '⚠️', 'YETERSİZ ELMAS');
+                            this.showToast(this.t('toast_not_enough_gems_feature', { cost: themeCost }), '⚠️', this.t('toast_not_enough_gems_title'));
                             if (typeof sounds !== 'undefined') sounds.playFeverEnd();
                             return;
                         }
@@ -3751,8 +3963,8 @@ class GridoriaGame {
                             this.unlockedBgs.push('custom');
                             this.safeSet('gridoria_unlocked_bgs', JSON.stringify(this.unlockedBgs));
                             const shopGemsVal = document.getElementById('shop-gems-val');
-                            if (shopGemsVal) shopGemsVal.innerText = this.gems.toLocaleString('tr-TR');
-                            this.showToast('Özel Fotoğraf Teması 250 💎 Karşılığında Açıldı!', '🎨', 'TEMA AÇILDI');
+                            if (shopGemsVal) shopGemsVal.innerText = this.formatNum(this.gems);
+                            this.showToast(this.t('toast_custom_theme_unlocked'), '🎨', this.t('toast_theme_unlocked_title'));
                             if (typeof effects !== 'undefined') effects.triggerConfetti();
                             if (typeof sounds !== 'undefined') sounds.playLevelUp();
                             this.updateThemeCardsUI();
@@ -3782,16 +3994,17 @@ class GridoriaGame {
 
         if (!isUnlocked) {
             const themeCost = 250;
+            const locThemeName = this.t('bg_' + bgKey) || themeName;
             this.showConfirmDialog({
                 icon: '🎨',
-                title: 'Temayı Satın Al',
-                desc: `"${themeName}" temasını 250 💎 karşılığında satın almak ve hemen uygulamak istiyor musunuz?\n(Mevcut Elmasınız: ${this.gems.toLocaleString('tr-TR')} 💎)`,
-                okText: '💎 250 SATIN AL',
-                cancelText: 'VAZGEÇ',
+                title: this.t('buy_theme_title'),
+                desc: this.t('buy_theme_desc', { name: locThemeName, cost: themeCost, gems: this.formatNum(this.gems) }),
+                okText: this.t('buy_250_btn'),
+                cancelText: this.t('cancel_btn'),
                 okBtnBg: 'linear-gradient(135deg, #f59e0b, #d97706)',
                 onConfirm: () => {
                     if (this.gems < themeCost) {
-                        this.showToast(`Yetersiz Elmas! Bu tema için ${themeCost} 💎 gerekiyor.`, '⚠️', 'YETERSİZ ELMAS');
+                        this.showToast(this.t('toast_not_enough_gems_theme', { cost: themeCost }), '⚠️', this.t('toast_not_enough_gems_title'));
                         if (typeof sounds !== 'undefined') sounds.playFeverEnd();
                         return;
                     }
@@ -3799,9 +4012,9 @@ class GridoriaGame {
                         this.unlockedBgs.push(bgKey);
                         this.safeSet('gridoria_unlocked_bgs', JSON.stringify(this.unlockedBgs));
                         const shopGemsVal = document.getElementById('shop-gems-val');
-                        if (shopGemsVal) shopGemsVal.innerText = this.gems.toLocaleString('tr-TR');
+                        if (shopGemsVal) shopGemsVal.innerText = this.formatNum(this.gems);
 
-                        this.showToast(`Tebrikler! ${themeName} Teması Açıldı!`, '🎨', 'TEMA AÇILDI');
+                        this.showToast(this.t('toast_theme_unlocked', { name: locThemeName }), '🎨', this.t('toast_theme_unlocked_title'));
                         if (typeof effects !== 'undefined') effects.triggerConfetti();
                         if (typeof sounds !== 'undefined') sounds.playLevelUp();
 
@@ -3855,10 +4068,10 @@ class GridoriaGame {
 
             if (isFree) {
                 badge.className = 'bg-price-badge free-badge';
-                badge.innerText = 'ÜCRETSİZ';
+                badge.innerText = this.t('free');
             } else if (isUnlocked) {
                 badge.className = 'bg-price-badge unlocked-badge';
-                badge.innerText = 'AÇILDI ✓';
+                badge.innerText = this.t('unlocked');
             } else {
                 badge.className = 'bg-price-badge';
                 badge.innerText = '🔒 250 💎';
@@ -3894,16 +4107,17 @@ class GridoriaGame {
 
         if (!isUnlocked) {
             const paletteCost = 250;
+            const locPalName = this.t('pal_' + colorKey) || paletteName;
             this.showConfirmDialog({
                 icon: '🎨',
-                title: 'Renk Paletini Satın Al',
-                desc: `"${paletteName}" renk paletini 250 💎 karşılığında satın almak ve hemen uygulamak istiyor musunuz?\n(Mevcut Elmasınız: ${this.gems.toLocaleString('tr-TR')} 💎)`,
-                okText: '💎 250 SATIN AL',
-                cancelText: 'VAZGEÇ',
+                title: this.t('buy_palette_title'),
+                desc: this.t('buy_palette_desc', { name: locPalName, cost: paletteCost, gems: this.formatNum(this.gems) }),
+                okText: this.t('buy_250_btn'),
+                cancelText: this.t('cancel_btn'),
                 okBtnBg: 'linear-gradient(135deg, #f59e0b, #d97706)',
                 onConfirm: () => {
                     if (this.gems < paletteCost) {
-                        this.showToast(`Yetersiz Elmas! Bu renk paleti için ${paletteCost} 💎 gerekiyor.`, '⚠️', 'YETERSİZ ELMAS');
+                        this.showToast(this.t('toast_not_enough_gems_palette', { cost: paletteCost }), '⚠️', this.t('toast_not_enough_gems_title'));
                         if (typeof sounds !== 'undefined') sounds.playFeverEnd();
                         return;
                     }
@@ -3911,9 +4125,9 @@ class GridoriaGame {
                         this.unlockedPalettes.push(colorKey);
                         this.safeSet('gridoria_unlocked_palettes_v3', JSON.stringify(this.unlockedPalettes));
                         const shopGemsVal = document.getElementById('shop-gems-val');
-                        if (shopGemsVal) shopGemsVal.innerText = this.gems.toLocaleString('tr-TR');
+                        if (shopGemsVal) shopGemsVal.innerText = this.formatNum(this.gems);
 
-                        this.showToast(`Tebrikler! ${paletteName} Renk Paleti Açıldı!`, '🎨', 'PALET AÇILDI');
+                        this.showToast(this.t('toast_palette_unlocked', { name: locPalName }), '🎨', this.t('toast_palette_unlocked_title'));
                         if (typeof effects !== 'undefined') effects.triggerConfetti();
                         if (typeof sounds !== 'undefined') sounds.playLevelUp();
 
@@ -3956,7 +4170,7 @@ class GridoriaGame {
                     badge.style.display = 'none';
                 } else if (isUnlocked) {
                     badge.style.display = 'inline-block';
-                    badge.innerText = '✓ AÇIK';
+                    badge.innerText = this.t('unlocked_badge');
                     badge.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
                     badge.style.borderColor = '#34d399';
                     badge.style.boxShadow = '0 4px 10px rgba(16, 185, 129, 0.4)';
@@ -3982,7 +4196,7 @@ class GridoriaGame {
             soundCard.classList.toggle('off', !soundEnabled);
         }
         if (soundIcon) soundIcon.innerText = soundEnabled ? '🔊' : '🔇';
-        if (soundTitle) soundTitle.innerText = soundEnabled ? 'SES AÇIK' : 'SES KAPALI';
+        if (soundTitle) soundTitle.innerText = this.t(soundEnabled ? 'sound_on' : 'sound_off');
 
         const vibeEnabled = typeof effects !== 'undefined' ? !!effects.vibrationEnabled : true;
         const vibeCard = document.getElementById('btn-toggle-vibe-card');
@@ -3994,7 +4208,7 @@ class GridoriaGame {
             vibeCard.classList.toggle('off', !vibeEnabled);
         }
         if (vibeIcon) vibeIcon.innerText = vibeEnabled ? '📳' : '🔕';
-        if (vibeTitle) vibeTitle.innerText = vibeEnabled ? 'TİTREŞİM AÇIK' : 'TİTREŞİM KAPALI';
+        if (vibeTitle) vibeTitle.innerText = this.t(vibeEnabled ? 'vibe_on' : 'vibe_off');
 
         const headerAudioBtn = document.getElementById('btn-audio');
         if (headerAudioBtn) headerAudioBtn.style.opacity = soundEnabled ? '1' : '0.4';
@@ -4073,8 +4287,8 @@ class GridoriaGame {
             const finalBest = document.getElementById('final-best');
             const finalGems = document.getElementById('final-gems');
 
-            if (finalScore) finalScore.innerText = this.score.toLocaleString('tr-TR');
-            if (finalBest) finalBest.innerText = this.highScore.toLocaleString('tr-TR');
+            if (finalScore) finalScore.innerText = this.formatNum(this.score);
+            if (finalBest) finalBest.innerText = this.formatNum(this.highScore);
             this.lastEarnedEndGems = this.calculateEndGameGems();
             if (finalGems) finalGems.innerText = `+${this.lastEarnedEndGems} 💎`;
 
@@ -4082,9 +4296,14 @@ class GridoriaGame {
 
             const btnDouble = document.getElementById('btn-rewarded-double-gems');
             if (btnDouble) {
-                btnDouble.disabled = false;
-                btnDouble.style.opacity = '1';
-                btnDouble.innerHTML = `🎁 2X ELMAS KAZAN (+${this.lastEarnedEndGems} 💎)`;
+                if (this.lastEarnedEndGems <= 0) {
+                    btnDouble.classList.add('hidden');
+                } else {
+                    btnDouble.classList.remove('hidden');
+                    btnDouble.disabled = false;
+                    btnDouble.style.opacity = '1';
+                    btnDouble.innerHTML = this.t('btn_2x_gems_dynamic', { amount: this.lastEarnedEndGems });
+                }
             }
 
             const modalGameOver = document.getElementById('modal-gameover');
@@ -4093,8 +4312,9 @@ class GridoriaGame {
     }
 
     calculateEndGameGems() {
+        if (this.score <= 0) return 0;
         const milestoneBonus = this.getMaxTileOnBoard() >= 1024 ? 1 : 0;
-        return Math.min(3, Math.floor(this.score / 2500) + milestoneBonus);
+        return Math.min(8, Math.max(3, Math.floor(this.score / 2000) + milestoneBonus));
     }
 
     resetGame() {
@@ -4149,16 +4369,16 @@ class GridoriaGame {
         console.log('IAP Success:', productId);
         if (productId === 'com.mawelly.gridoria.gems100') {
             this.addGems(100);
-            this.showToast('+100 💎 Elmas Hesabınıza Eklenmiştir!', '💎', 'TEBRİKLER');
+            this.showToast(this.t('toast_gems_added', { amount: this.formatNum(100) }), '💎', this.t('toast_congrats_title'));
         } else if (productId === 'com.mawelly.gridoria.gems500') {
             this.addGems(500);
-            this.showToast('+500 💎 Elmas Hesabınıza Eklenmiştir!', '💎', 'TEBRİKLER');
+            this.showToast(this.t('toast_gems_added', { amount: this.formatNum(500) }), '💎', this.t('toast_congrats_title'));
         } else if (productId === 'com.mawelly.gridoria.gems1200') {
             this.addGems(1200);
-            this.showToast('+1,200 💎 Elmas Hesabınıza Eklenmiştir!', '💎', 'TEBRİKLER');
+            this.showToast(this.t('toast_gems_added', { amount: this.formatNum(1200) }), '💎', this.t('toast_congrats_title'));
         } else if (productId === 'com.mawelly.gridoria.gems3000') {
             this.addGems(3000);
-            this.showToast('+3,000 💎 Elmas Hesabınıza Eklenmiştir!', '💎', 'TEBRİKLER');
+            this.showToast(this.t('toast_gems_added', { amount: this.formatNum(3000) }), '💎', this.t('toast_congrats_title'));
         } else if (productId === 'com.mawelly.gridoria.starterpack') {
             this.safeSet('gridoria_starter_pack_purchased', 'true');
             const starterModal = document.getElementById('modal-starter-offer');
@@ -4168,19 +4388,20 @@ class GridoriaGame {
                 powerups.addFreeCount('hammer', 3);
                 powerups.addFreeCount('bomb', 3);
             }
-            this.showToast('Başlangıç Paketi Tanımlandı! (+500 💎, 3x UFO, 3x Dron)', '📦', 'PAKET ALINDI');
+            this.showToast(this.t('toast_starter_granted'), '📦', this.t('toast_pack_claimed_title'));
         } else if (productId === 'com.mawelly.gridoria.vip') {
             this.isVip = true;
             this.safeSet('gridoria_is_vip', 'true');
             this.addGems(1000);
             this.updateCustomBgCardPreview();
-            this.showToast('VIP Üyelik Aktif Edildi! Reklamsız Deneyim & +1,000 💎!', '👑', 'VIP ÜYE');
+            this.updatePaletteCardsUI();
+            this.showToast(this.t('toast_vip_activated'), '👑', this.t('toast_vip_member_title'));
         } else {
-            this.showToast('Satın alma başarıyla tamamlandı!', '✅', 'TEBRİKLER');
+            this.showToast(this.t('toast_purchase_ok'), '✅', this.t('toast_congrats_title'));
         }
 
         const shopGemsVal = document.getElementById('shop-gems-val');
-        if (shopGemsVal) shopGemsVal.innerText = this.gems.toLocaleString('tr-TR');
+        if (shopGemsVal) shopGemsVal.innerText = this.formatNum(this.gems);
 
         if (typeof NativeBridge !== 'undefined') {
             NativeBridge.triggerHaptic('success');
@@ -4189,7 +4410,7 @@ class GridoriaGame {
 
     onPurchaseFailed(productId, error) {
         console.warn('IAP Failed:', productId, error);
-        this.showToast(error || 'Satın alma tamamlanamadı veya iptal edildi.', '⚠️', 'BİLGİ');
+        this.showToast(error || this.t('toast_purchase_fail'), '⚠️', this.t('toast_info_title'));
         if (typeof NativeBridge !== 'undefined') {
             NativeBridge.triggerHaptic('heavy');
         }
@@ -4202,9 +4423,10 @@ class GridoriaGame {
             this.isVip = true;
             this.safeSet('gridoria_is_vip', 'true');
             this.updateCustomBgCardPreview();
-            this.showToast('VIP & Reklamsız üyeliğiniz başarıyla geri yüklendi!', '👑', 'GERİ YÜKLENDİ');
+            this.updatePaletteCardsUI();
+            this.showToast(this.t('toast_vip_restored'), '👑', this.t('toast_restored_done_title'));
         } else {
-            this.showToast('Geri yüklenecek aktif bir satın alım bulunamadı.', 'ℹ️', 'BİLGİ');
+            this.showToast(this.t('toast_nothing_to_restore'), 'ℹ️', this.t('toast_info_title'));
         }
         if (typeof NativeBridge !== 'undefined') {
             NativeBridge.triggerHaptic('success');
@@ -4243,7 +4465,7 @@ class GridoriaGame {
             effects.triggerHaptic('heavy');
             effects.showConfetti();
         }
-        this.setStatus('🛡️ Reklam izlendi! Canlandınız ve alt sıralar temizlendi.', 'merge');
+        this.setStatus(this.t('status_revived'), 'merge');
     }
 
     doubleGemsFromRewardedAd() {
@@ -4253,14 +4475,14 @@ class GridoriaGame {
         if (btnDouble) {
             btnDouble.disabled = true;
             btnDouble.style.opacity = '0.5';
-            btnDouble.innerText = `✅ +${amount} 💎 2X Elmas Alındı!`;
+            btnDouble.innerText = this.t('btn_2x_gems_done', { amount });
         }
         if (typeof sounds !== 'undefined') sounds.playLevelUp();
         if (typeof effects !== 'undefined') {
             effects.triggerHaptic('medium');
             effects.showConfetti();
         }
-        this.setStatus(`🎁 +${amount} 💎 2X Elmas Hesabınıza Eklendi!`, 'merge');
+        this.setStatus(this.t('status_2x_gems', { amount }), 'merge');
     }
 
     claimFreeGemsFromRewardedAd() {
@@ -4271,12 +4493,13 @@ class GridoriaGame {
             effects.triggerHaptic('heavy');
             effects.showConfetti();
         }
-        this.setStatus(`🎁 +${amount} 💎 Ücretsiz Elmas Hesabınıza Eklendi!`, 'merge');
+        this.setStatus(this.t('status_free_gems', { amount }), 'merge');
         const shopModal = document.getElementById('modal-shop');
         if (shopModal) shopModal.classList.add('hidden');
     }
 
     requestInterstitialAd() {
+        if (this.isVip || this.safeGet('gridoria_is_vip') === 'true') return;
         if (this.gamesPlayedCount && this.gamesPlayedCount % 2 === 0) {
             if (typeof NativeBridge !== 'undefined' && typeof NativeBridge.showInterstitialAd === 'function') {
                 NativeBridge.showInterstitialAd();
@@ -4297,7 +4520,7 @@ window.onRewardedAdSuccess = function(rewardType) {
 window.onRewardedAdFailed = function(rewardType, error) {
     console.warn('Rewarded ad failed:', rewardType, error);
     if (window.game && typeof window.game.setStatus === 'function') {
-        window.game.setStatus('⚠️ Reklam yüklenemedi, lütfen tekrar deneyin.', 'normal');
+        window.game.setStatus(window.i18n ? window.i18n.t('toast_ad_failed') : '⚠️ Ad load failed.', 'normal');
     }
 };
 
@@ -4317,6 +4540,18 @@ window.onPurchaseFailed = function(productId, error) {
 window.onPurchasesRestored = function(productIds) {
     if (window.game && typeof window.game.onPurchasesRestored === 'function') {
         window.game.onPurchasesRestored(productIds);
+    }
+};
+
+window.onAppUpdateDownloaded = function() {
+    const banner = document.getElementById('app-update-banner');
+    if (banner) banner.classList.remove('hidden');
+};
+
+window.onProductPricesLoaded = function(pricesMap) {
+    window.cachedStorePrices = pricesMap;
+    if (window.game && typeof window.game.applyProductPrices === 'function') {
+        window.game.applyProductPrices(pricesMap);
     }
 };
 
@@ -4344,6 +4579,12 @@ function initGridoriaApp() {
     updateViewportHeight();
     game = new GridoriaGame();
     window.game = game;
+    if (typeof game.applyProductPrices === 'function') {
+        game.applyProductPrices(window.cachedStorePrices);
+    }
+    if (typeof NativeBridge !== 'undefined' && typeof NativeBridge.requestProductPrices === 'function') {
+        NativeBridge.requestProductPrices();
+    }
 }
 
 if (document.readyState === 'loading') {
