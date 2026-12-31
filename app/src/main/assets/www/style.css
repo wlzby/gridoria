@@ -10979,3 +10979,404 @@ body[data-theme] .powerup-btn:hover {
         max-width: 600px !important;
     }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   👑 AAA MAIN MENU REDESIGN (Zero backdrop-filter for silky 60/120 FPS)
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* 1. True 1:1 square logo with gold-emerald crest bevel (fixes squished 148x95) */
+.main-game-logo-img {
+    width: 120px !important;
+    max-width: 120px !important;
+    height: 120px !important;
+    aspect-ratio: 1 / 1 !important;
+    border-radius: 28px !important;
+    object-fit: cover !important;
+    border: 2.5px solid rgba(251, 191, 36, 0.82) !important;
+    box-shadow:
+        0 14px 30px rgba(0, 0, 0, 0.65),
+        0 0 24px rgba(52, 211, 153, 0.35),
+        inset 0 2px 3px rgba(255, 255, 255, 0.45) !important;
+    animation: logoFloat 3.2s ease-in-out infinite alternate !important;
+    will-change: transform;
+}
+
+/* 2. Refined Top HUD Bar (no backdrop-filter lag) */
+.menu-top-bar {
+    padding: 4px 10px 0 !important;
+}
+
+.menu-gems-pill {
+    background: linear-gradient(180deg, rgba(16, 40, 29, 0.92) 0%, rgba(7, 20, 14, 0.95) 100%) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: 1.5px solid rgba(56, 189, 248, 0.55) !important;
+    border-radius: 999px !important;
+    padding: 5px 7px 5px 10px !important;
+    gap: 7px !important;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+}
+
+.menu-gems-pill .gem-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+.menu-gems-pill strong {
+    font-variant-numeric: tabular-nums;
+    font-size: 15px !important;
+    letter-spacing: 0.3px;
+}
+
+.menu-gems-pill .gem-add-btn {
+    background: linear-gradient(180deg, #34d399 0%, #059669 100%) !important;
+    color: #fff !important;
+    box-shadow: 0 2px 6px rgba(16, 185, 129, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+}
+
+.daily-calendar-widget {
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.55) !important;
+    border-radius: 13px !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.35) !important;
+}
+
+/* 3. AAA Tactical Showcase Card (now styled on PHONES too, zero backdrop-filter!) */
+.menu-demo-section {
+    position: relative !important;
+    background:
+        radial-gradient(circle at 50% 0%, rgba(52, 211, 153, 0.18) 0%, transparent 58%),
+        linear-gradient(170deg, rgba(10, 30, 22, 0.88) 0%, rgba(5, 15, 11, 0.94) 100%) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: 1.5px solid rgba(52, 211, 153, 0.48) !important;
+    border-radius: 26px !important;
+    padding: 16px 20px 14px !important;
+    width: min(88vw, 310px) !important;
+    max-width: 310px !important;
+    margin: 4px auto !important;
+    box-shadow:
+        0 18px 36px rgba(0, 0, 0, 0.58),
+        0 0 0 1px rgba(255, 255, 255, 0.06) inset,
+        inset 0 1px 0 rgba(167, 243, 208, 0.35) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 8px !important;
+}
+
+.menu-showcase-flanks {
+    position: absolute;
+    inset: 14px 12px auto 12px;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.showcase-perk-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.showcase-perk-badge.drone-perk {
+    background: linear-gradient(145deg, rgba(185, 28, 28, 0.72), rgba(15, 23, 42, 0.9));
+    border-color: rgba(34, 211, 238, 0.55);
+}
+
+.showcase-perk-badge.ufo-perk {
+    background: linear-gradient(145deg, rgba(190, 24, 93, 0.68), rgba(15, 23, 42, 0.9));
+    border-color: rgba(52, 211, 153, 0.55);
+}
+
+.demo-play-container {
+    position: relative;
+}
+
+.demo-lane-rail {
+    position: absolute;
+    left: 50%;
+    top: 24px;
+    bottom: 24px;
+    width: 3px;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, rgba(52, 211, 153, 0.55), rgba(34, 211, 238, 0.25), rgba(52, 211, 153, 0.55));
+    border-radius: 999px;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.demo-target-box,
+.demo-launcher-box {
+    position: relative;
+    z-index: 2;
+    border-radius: 20px !important;
+    background: rgba(2, 10, 7, 0.55) !important;
+    border: 1.5px dashed rgba(52, 211, 153, 0.45) !important;
+}
+
+body .demo-play-container .demo-target-tile,
+body .demo-play-container .demo-launcher-tile,
+body .demo-play-container .demo-flying-tile {
+    border-radius: 18px !important;
+    border: 2px solid rgba(255, 255, 255, 0.42) !important;
+    box-shadow:
+        inset 0 4px 6px rgba(255, 255, 255, 0.32),
+        inset 0 -5px 8px rgba(0, 0, 0, 0.36),
+        0 8px 18px rgba(0, 0, 0, 0.5) !important;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.65) !important;
+}
+
+.demo-arrow-indicator {
+    position: relative;
+    z-index: 2;
+    color: #4ade80 !important;
+    text-shadow: 0 0 10px rgba(74, 222, 128, 0.7) !important;
+    font-size: 13px !important;
+}
+
+/* Integrated status pill inside the card */
+.menu-demo-section .hero-block-label {
+    background: linear-gradient(180deg, rgba(16, 48, 34, 0.92), rgba(7, 24, 17, 0.96)) !important;
+    border: 1px solid rgba(251, 191, 36, 0.42) !important;
+    border-radius: 999px !important;
+    padding: 5px 14px !important;
+    margin-top: 2px !important;
+    font-size: 0.72rem !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.8px !important;
+    color: #fef08a !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85) !important;
+    max-width: 100%;
+    text-align: center;
+}
+
+/* 4. Tactile 3D Supercell-style Play / Continue Button */
+.menu-actions-bottom {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    width: 100% !important;
+}
+
+.main-stage-play-btn {
+    position: relative !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    width: min(88vw, 310px) !important;
+    max-width: 310px !important;
+    height: 60px !important;
+    margin: 0 auto !important;
+    border-radius: 22px !important;
+    border: 2px solid rgba(187, 247, 208, 0.65) !important;
+    background: linear-gradient(180deg, #4ade80 0%, #22c55e 46%, #15803d 100%) !important;
+    box-shadow:
+        0 6px 0 #064e3b,
+        0 14px 26px rgba(0, 0, 0, 0.52),
+        inset 0 2px 1px rgba(255, 255, 255, 0.45) !important;
+    color: #ffffff !important;
+    transition: transform 0.1s ease, box-shadow 0.1s ease !important;
+    cursor: pointer !important;
+}
+
+.main-stage-play-btn:active {
+    transform: translateY(4px) !important;
+    box-shadow:
+        0 2px 0 #064e3b,
+        0 6px 14px rgba(0, 0, 0, 0.45),
+        inset 0 2px 1px rgba(255, 255, 255, 0.35) !important;
+}
+
+.main-stage-play-btn .play-btn-tri {
+    flex-shrink: 0;
+    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+}
+
+.main-stage-play-btn .play-btn-text {
+    font-size: 1.35rem !important;
+    font-weight: 900 !important;
+    letter-spacing: 1.2px !important;
+    text-shadow: 0 2px 3px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* 5. Refined Tip Badge */
+.menu-footer-hint.brain-focus-badge {
+    background: rgba(8, 22, 16, 0.86) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: 1px solid rgba(52, 211, 153, 0.3) !important;
+    border-radius: 16px !important;
+    padding: 8px 14px !important;
+    width: min(88vw, 310px) !important;
+    max-width: 310px !important;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.38) !important;
+    font-size: 11.5px !important;
+    color: #d1fae5 !important;
+}
+
+/* 6. Cohesive Vector Bottom Navigation Bar (no backdrop-filter lag) */
+.bottom-nav-bar,
+body[data-theme="forest"] .bottom-nav-bar {
+    background: linear-gradient(180deg, rgba(8, 26, 18, 0.96) 0%, rgba(4, 12, 9, 0.99) 100%) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border-top: 1.5px solid rgba(52, 211, 153, 0.32) !important;
+    box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+.nav-tab-item .tab-icon {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    color: #94a3b8;
+    transition: color 0.16s ease, transform 0.16s ease;
+}
+
+.nav-tab-item .tab-label {
+    color: #94a3b8;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    transition: color 0.16s ease;
+}
+
+.nav-tab-item .tab-icon-wrapper {
+    width: 40px !important;
+    height: 34px !important;
+    border-radius: 12px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: transparent;
+    transition: background 0.16s ease, transform 0.16s ease;
+}
+
+.nav-tab-item.active .tab-icon-wrapper,
+.nav-tab-item.active .tab-icon-wrapper.home-highlight {
+    width: 44px !important;
+    height: 38px !important;
+    border-radius: 14px !important;
+    background: linear-gradient(180deg, #34d399 0%, #059669 100%) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.45) !important;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+    transform: translateY(-4px);
+}
+
+.nav-tab-item.active .tab-icon {
+    color: #ffffff !important;
+}
+
+.nav-tab-item.active .tab-label {
+    color: #fde047 !important;
+}
+
+/* Keep compact phones (<= 680px & <= 610px) crisp and overlap-free */
+@media screen and (max-height: 680px) {
+    .main-game-logo-img {
+        width: 92px !important;
+        max-width: 92px !important;
+        height: 92px !important;
+        border-radius: 22px !important;
+    }
+    .menu-demo-section {
+        padding: 10px 14px 8px !important;
+        gap: 4px !important;
+        border-radius: 20px !important;
+    }
+    .showcase-perk-badge {
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+    }
+    .showcase-perk-badge svg {
+        width: 20px;
+        height: 17px;
+    }
+    .main-stage-play-btn {
+        height: 48px !important;
+        border-radius: 16px !important;
+        box-shadow: 0 4px 0 #064e3b, 0 10px 18px rgba(0, 0, 0, 0.48) !important;
+    }
+    .menu-footer-hint.brain-focus-badge {
+        padding: 5px 10px !important;
+        font-size: 10px !important;
+        margin: 0 auto !important;
+    }
+    .nav-tab-item.active .tab-icon-wrapper,
+    .nav-tab-item.active .tab-icon-wrapper.home-highlight {
+        width: 38px !important;
+        height: 30px !important;
+        border-radius: 11px !important;
+        transform: translateY(-2px) !important;
+    }
+}
+
+@media screen and (max-height: 610px) {
+    .main-game-logo-img {
+        width: 68px !important;
+        max-width: 68px !important;
+        height: 68px !important;
+        border-radius: 16px !important;
+    }
+    .menu-demo-section {
+        padding: 8px 12px 6px !important;
+    }
+    .menu-showcase-flanks {
+        inset: 8px 8px auto 8px;
+    }
+    .showcase-perk-badge {
+        width: 28px;
+        height: 28px;
+        border-radius: 9px;
+    }
+    .menu-demo-section .hero-block-label {
+        padding: 3px 10px !important;
+        font-size: 0.62rem !important;
+    }
+    .main-stage-play-btn {
+        height: 42px !important;
+        border-radius: 14px !important;
+    }
+    .main-stage-play-btn .play-btn-text {
+        font-size: 1.05rem !important;
+    }
+}
+
+@media screen and (min-width: 768px) {
+    .main-game-logo-img {
+        width: 144px !important;
+        max-width: 144px !important;
+        height: 144px !important;
+        border-radius: 34px !important;
+    }
+    .menu-demo-section {
+        width: 370px !important;
+        max-width: 370px !important;
+        padding: 20px 28px 18px !important;
+        border-radius: 30px !important;
+    }
+    .showcase-perk-badge {
+        width: 46px;
+        height: 46px;
+        border-radius: 15px;
+    }
+    .main-stage-play-btn {
+        width: 370px !important;
+        max-width: 370px !important;
+        height: 68px !important;
+        border-radius: 24px !important;
+    }
+    .menu-footer-hint.brain-focus-badge {
+        width: 370px !important;
+        max-width: 370px !important;
+        font-size: 13px !important;
+    }
+}
