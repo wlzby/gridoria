@@ -385,12 +385,33 @@
                 <!-- TAB 1: ARKA PLANLAR (BACKGROUNDS GRID VIEW) -->
                 <div class="theme-tab-content" id="tab-content-bg">
                     <div class="bg-themes-grid">
-                        <!-- ⭐ GİRİŞ & VARSAYILAN ÜCRETSİZ TEMALAR -->
+                        <!-- 👑 KRALİYET SERİSİ (YENİ STİLİZE TEMALAR) -->
                         <div class="bg-card active" data-bg="forest" data-cost="0">
                             <div class="bg-card-thumb forest-bg-thumb"></div>
-                            <span class="bg-card-name" data-i18n="bg_forest">Yeşil Orman 🌲</span>
+                            <span class="bg-card-name" data-i18n="bg_forest">Kraliyet Ormanı 🌲</span>
                             <div class="bg-check-badge">✓</div>
                             <div class="bg-price-badge free-badge" data-i18n="free">ÜCRETSİZ</div>
+                        </div>
+
+                        <div class="bg-card" data-bg="royal_sky" data-cost="250">
+                            <div class="bg-card-thumb royal-sky-bg-thumb"></div>
+                            <span class="bg-card-name" data-i18n="bg_royal_sky">Gökyüzü Adası ☁️</span>
+                            <div class="bg-check-badge">✓</div>
+                            <div class="bg-price-badge">🔒 250 💎</div>
+                        </div>
+
+                        <div class="bg-card" data-bg="royal_sunset" data-cost="250">
+                            <div class="bg-card-thumb royal-sunset-bg-thumb"></div>
+                            <span class="bg-card-name" data-i18n="bg_royal_sunset">Altın Kanyon 🌅</span>
+                            <div class="bg-check-badge">✓</div>
+                            <div class="bg-price-badge">🔒 250 💎</div>
+                        </div>
+
+                        <div class="bg-card" data-bg="royal_aurora" data-cost="250">
+                            <div class="bg-card-thumb royal-aurora-bg-thumb"></div>
+                            <span class="bg-card-name" data-i18n="bg_royal_aurora">Kristal Buzul ❄️</span>
+                            <div class="bg-check-badge">✓</div>
+                            <div class="bg-price-badge">🔒 250 💎</div>
                         </div>
 
                         <div class="bg-card" data-bg="obsidian" data-cost="0">
@@ -1488,6 +1509,35 @@
                         <input type="file" id="input-custom-bg" accept="image/*" class="hidden" style="display: none;">
 
                         <div class="bg-themes-grid">
+                            <!-- 👑 KRALİYET SERİSİ (EN BAŞTA & VARSAYILAN) -->
+                            <div class="bg-card active" data-bg="forest" data-cost="0">
+                                <div class="bg-card-thumb forest-bg-thumb"></div>
+                                <span class="bg-card-name" data-i18n="bg_forest">Kraliyet Ormanı 🌲</span>
+                                <div class="bg-check-badge">✓</div>
+                                <div class="bg-price-badge free-badge" data-i18n="free">ÜCRETSİZ</div>
+                            </div>
+
+                            <div class="bg-card" data-bg="royal_sky" data-cost="250">
+                                <div class="bg-card-thumb royal-sky-bg-thumb"></div>
+                                <span class="bg-card-name" data-i18n="bg_royal_sky">Gökyüzü Adası ☁️</span>
+                                <div class="bg-check-badge">✓</div>
+                                <div class="bg-price-badge">🔒 250 💎</div>
+                            </div>
+
+                            <div class="bg-card" data-bg="royal_sunset" data-cost="250">
+                                <div class="bg-card-thumb royal-sunset-bg-thumb"></div>
+                                <span class="bg-card-name" data-i18n="bg_royal_sunset">Altın Kanyon 🌅</span>
+                                <div class="bg-check-badge">✓</div>
+                                <div class="bg-price-badge">🔒 250 💎</div>
+                            </div>
+
+                            <div class="bg-card" data-bg="royal_aurora" data-cost="250">
+                                <div class="bg-card-thumb royal-aurora-bg-thumb"></div>
+                                <span class="bg-card-name" data-i18n="bg_royal_aurora">Kristal Buzul ❄️</span>
+                                <div class="bg-check-badge">✓</div>
+                                <div class="bg-price-badge">🔒 250 💎</div>
+                            </div>
+
                             <!-- ➕ KENDİ FOTOĞRAFIN (ÖZEL TEMA - ÜCRET Lİ) -->
                             <div class="bg-card custom-bg-card" data-bg="custom" data-cost="500" id="card-custom-bg">
                                 <div class="bg-card-thumb custom-bg-thumb">
@@ -1498,8 +1548,8 @@
                                 <div class="bg-price-badge" id="badge-custom-bg-price">💎 500</div>
                             </div>
 
-                            <!-- ⭐ GİRİŞ & VARSAYILAN ÜCRETSİZ TEMALAR -->
-                            <div class="bg-card active" data-bg="obsidian" data-cost="0">
+                            <!-- ⭐ DİĞER ÜCRETSİZ TEMALAR -->
+                            <div class="bg-card" data-bg="obsidian" data-cost="0">
                                 <div class="bg-card-thumb obsidian-bg-thumb"></div>
                                 <span class="bg-card-name" data-i18n="bg_obsidian">Gece Siyahı ✨</span>
                                 <div class="bg-check-badge">✓</div>
@@ -1509,13 +1559,6 @@
                             <div class="bg-card" data-bg="walnut" data-cost="0">
                                 <div class="bg-card-thumb walnut-bg-thumb"></div>
                                 <span class="bg-card-name" data-i18n="bg_walnut">Ceviz Ahşap 🪵</span>
-                                <div class="bg-check-badge">✓</div>
-                                <div class="bg-price-badge free-badge" data-i18n="free">ÜCRETSİZ</div>
-                            </div>
-
-                            <div class="bg-card" data-bg="forest" data-cost="0">
-                                <div class="bg-card-thumb forest-bg-thumb"></div>
-                                <span class="bg-card-name" data-i18n="bg_forest">Yeşil Orman 🌲</span>
                                 <div class="bg-check-badge">✓</div>
                                 <div class="bg-price-badge free-badge" data-i18n="free">ÜCRETSİZ</div>
                             </div>

@@ -82,10 +82,11 @@ class ViewController: UIViewController, WKScriptMessageHandler, WKNavigationDele
         // Dark forest green base — fills the entire view including behind notch/home bar
         view.backgroundColor = UIColor(red: 8/255, green: 20/255, blue: 12/255, alpha: 1.0)
 
-        // Try to load forest background image from bundle
-        let forestImageURL = Bundle.main.url(forResource: "forest_theme_bg", withExtension: "png", subdirectory: "www")
-            ?? Bundle.main.url(forResource: "forest_theme_bg", withExtension: "jpg", subdirectory: "www")
+        // Try to load Royal Forest background image from bundle first
+        let forestImageURL = Bundle.main.url(forResource: "royal_forest_bg", withExtension: "webp", subdirectory: "www")
             ?? Bundle.main.url(forResource: "forest_theme_bg", withExtension: "webp", subdirectory: "www")
+            ?? Bundle.main.url(forResource: "forest_theme_bg", withExtension: "png", subdirectory: "www")
+            ?? Bundle.main.url(forResource: "forest_theme_bg", withExtension: "jpg", subdirectory: "www")
             ?? Bundle.main.url(forResource: "forest_theme_bg", withExtension: "png")
 
         bgImageView = UIImageView(frame: view.bounds)

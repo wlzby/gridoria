@@ -154,7 +154,7 @@
                 "Kombo yaptıkça puan çarpanın ve skorun katlanır!",
                 "Sıkıştığında UFO veya Dron kullanarak alan aç.",
                 "Düzenli oynamak odaklanmayı ve zekayı güçlendirir.",
-                "Hedef 2048! Sabırlı ol ve hamlelerini önceden planla."
+                "Hedef zirve! Sabırlı ol ve hamlelerini önceden planla."
             ]
         },
 
@@ -286,7 +286,7 @@
                 "Keep your combo rolling to multiply your final score!",
                 "When crowded, use the UFO or Drone to clear space.",
                 "Daily puzzle training stimulates memory and fast thinking.",
-                "Target 2048! Stay calm and plan your shots ahead."
+                "Aim for the top! Stay calm and plan your shots ahead."
             ]
         },
 
@@ -413,7 +413,7 @@
                 "¡Mantén el combo activo para multiplicar tus puntos!",
                 "Usa el OVNI o el Dron para despejar espacio cuando lo necesites.",
                 "El entrenamiento diario estimula la memoria y la concentración.",
-                "¡Objetivo 2048! Mantén la calma y calcula cada disparo."
+                "¡Objetivo la cima! Mantén la calma y calcula cada disparo."
             ]
         },
 
@@ -540,7 +540,7 @@
                 "Halte die Combo am Laufen, um deinen Multiplikator zu steigern!",
                 "Nutze UFO oder Drohne, wenn es auf dem Spielfeld eng wird.",
                 "Tägliches Puzzeln schärft Gedächtnis und logisches Denken.",
-                "Ziel 2048! Bleibe geduldig und plane deine nächsten Züge."
+                "Ziel: die Spitze! Bleibe geduldig und plane deine nächsten Züge."
             ]
         },
 
@@ -667,7 +667,7 @@
                 "Enchaînez les combos pour décupler votre score final !",
                 "En cas de blocage, utilisez l'OVNI ou le Drone pour faire de la place.",
                 "La pratique quotidienne entretient la mémoire et la vivacité d'esprit.",
-                "Cap sur 2048 ! Restez serein et anticipez chaque tir."
+                "Cap sur le sommet ! Restez serein et anticipez chaque tir."
             ]
         },
 
@@ -794,7 +794,7 @@
                 "Faça combos seguidos para multiplicar sua pontuação máxima!",
                 "Quando apertar, use o OVNI ou o Drone para abrir espaço.",
                 "O raciocínio diário melhora o foco e a tomada de decisões.",
-                "Rumo ao 2048! Fique calmo e calcule bem seus disparos."
+                "Rumo ao topo! Fique calmo e calcule bem seus disparos."
             ]
         },
 
@@ -921,7 +921,7 @@
                 "Mantieni attiva la combo per moltiplicare il punteggio!",
                 "Quando lo spazio scarseggia, usa l'UFO o il Drone.",
                 "L'allenamento quotidiano mantiene la mente agile e reattiva.",
-                "Traguardo 2048! Mantieni la calma e anticipa le tue mosse."
+                "Traguardo in vetta! Mantieni la calma e anticipa le tue mosse."
             ]
         },
 
@@ -1048,7 +1048,7 @@
                 "Поддерживайте комбо, чтобы многократно увеличить итоговый счёт!",
                 "Если на поле тесно, используйте НЛО или Дрон.",
                 "Ежедневная тренировка держит ум в тонусе.",
-                "Цель 2048! Сохраняйте спокойствие и планируйте выстрелы."
+                "Цель — вершина! Сохраняйте спокойствие и планируйте выстрелы."
             ]
         }
     };
@@ -1107,7 +1107,7 @@
             custom_bg_fee_val: "💎 500 Elmas",
             crop_title_bg: "✂️ Arka Plan Fotoğrafını Ayarla", crop_title_avatar: "✂️ Profil Çemberini Ayarla",
             crop_apply_bg: "✨ Arka Plan Temasını Uygula", crop_apply_avatar: "✨ Profil Resmini Kaydet",
-            bg_forest: "Yeşil Orman 🌲", bg_obsidian: "Gece Siyahı ✨", bg_walnut: "Ceviz Ahşap 🪵",
+            bg_forest: "Kraliyet Ormanı 🌲", bg_royal_sky: "Gökyüzü Adası ☁️", bg_royal_sunset: "Altın Kanyon 🌅", bg_royal_aurora: "Kristal Buzul ❄️", bg_obsidian: "Gece Siyahı ✨", bg_walnut: "Ceviz Ahşap 🪵",
             bg_wood: "Klasik Ahşap 🪵", bg_aurora: "Kutup Işıkları", bg_nebula: "Kozmik Nebula",
             bg_oak: "Meşe Ahşap", bg_cherry: "Kiraz Ahşap", bg_ebony: "Abanoz Ahşap",
             bg_clouds: "Altın Gökyüzü", bg_earth: "Dünya & Uzay", bg_ocean: "Turkuaz Deniz",
@@ -1239,7 +1239,7 @@
             custom_bg_fee_val: "💎 500 Gems",
             crop_title_bg: "✂️ Adjust Background Photo", crop_title_avatar: "✂️ Adjust Profile Avatar",
             crop_apply_bg: "✨ Apply Background Theme", crop_apply_avatar: "✨ Save Profile Photo",
-            bg_forest: "Emerald Forest 🌲", bg_obsidian: "Midnight Black ✨", bg_walnut: "Walnut Wood 🪵",
+            bg_forest: "Royal Forest 🌲", bg_royal_sky: "Sky Kingdom ☁️", bg_royal_sunset: "Golden Canyon 🌅", bg_royal_aurora: "Crystal Frost ❄️", bg_obsidian: "Midnight Black ✨", bg_walnut: "Walnut Wood 🪵",
             bg_wood: "Classic Wood 🪵", bg_aurora: "Northern Lights", bg_nebula: "Cosmic Nebula",
             bg_oak: "Oak Wood", bg_cherry: "Cherry Wood", bg_ebony: "Ebony Wood",
             bg_clouds: "Golden Sky", bg_earth: "Earth & Space", bg_ocean: "Turquoise Sea",
