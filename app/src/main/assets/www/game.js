@@ -1,4 +1,6 @@
 // Gridoria Core Game Engine v6 — Optimized, Robust & Crash-Proof Edition
+// 🧪 TEST SWITCH: Set to false before App Store / Play Store production submission!
+const GRIDORIA_TEST_UNLOCK_ALL_COSMETICS = true;
 class GridoriaGame {
     constructor() {
         this.COLS = 5;
@@ -3942,7 +3944,8 @@ class GridoriaGame {
         }
 
         const themeNames = {
-            forest: 'Yeşil Orman', walnut: 'Ceviz Ahşap', wood: 'Ceviz Ahşap',
+            forest: 'Kraliyet Ormanı', royal_sky: 'Gökyüzü Adası', royal_sunset: 'Altın Kanyon', royal_aurora: 'Kristal Buzul',
+            walnut: 'Ceviz Ahşap', wood: 'Ceviz Ahşap',
             aurora: 'Kutup Işıkları', nebula: 'Kozmik Nebula', oak: 'Meşe Ahşap',
             cherry: 'Kiraz Ahşap', ebony: 'Abanoz Ahşap', clouds: 'Altın Gökyüzü',
             earth: 'Dünya & Uzay', ocean: 'Turkuaz Deniz', puppy: 'Sevimli Köpekler',
@@ -3953,7 +3956,7 @@ class GridoriaGame {
 
         // Custom photo theme flow
         if (bgKey === 'custom') {
-            const isCustomUnlocked = this.unlockedBgs.includes('custom');
+            const isCustomUnlocked = GRIDORIA_TEST_UNLOCK_ALL_COSMETICS || this.unlockedBgs.includes('custom');
             if (!isCustomUnlocked) {
                 const themeCost = 250;
                 this.showConfirmDialog({
@@ -3998,8 +4001,8 @@ class GridoriaGame {
             }
         }
 
-        // Only forest, walnut, and wood are free by default
-        const isFree = ['forest', 'walnut', 'wood'].includes(bgKey);
+        // Only forest, walnut, and wood are free by default (test flag unlocks all temporarily)
+        const isFree = GRIDORIA_TEST_UNLOCK_ALL_COSMETICS || ['forest', 'walnut', 'wood'].includes(bgKey);
         const isUnlocked = isFree || this.unlockedBgs.includes(bgKey);
 
         if (!isUnlocked) {
@@ -4062,7 +4065,7 @@ class GridoriaGame {
         document.querySelectorAll('.bg-card').forEach(card => {
             const bgKey = card.dataset.bg;
             if (!bgKey) return;
-            const isFree = ['forest', 'walnut', 'wood'].includes(bgKey);
+            const isFree = GRIDORIA_TEST_UNLOCK_ALL_COSMETICS || ['forest', 'walnut', 'wood'].includes(bgKey);
             const isUnlocked = isFree || this.unlockedBgs.includes(bgKey);
             const isActive = bgKey === this.currentBgTheme;
 
@@ -4111,8 +4114,8 @@ class GridoriaGame {
         };
         const paletteName = paletteNames[colorKey] || colorKey;
 
-        // İlk 3 tanesi ücretsizdir (default, fluffy, ebonygold)
-        const isFree = ['default', 'fluffy', 'ebonygold'].includes(colorKey);
+        // İlk 3 tanesi ücretsizdir (default, fluffy, ebonygold) — test bayrağı geçici olarak tümünü açar
+        const isFree = GRIDORIA_TEST_UNLOCK_ALL_COSMETICS || ['default', 'fluffy', 'ebonygold'].includes(colorKey);
         const isUnlocked = isFree || this.isVip || this.unlockedPalettes.includes(colorKey);
 
         if (!isUnlocked) {
@@ -4167,7 +4170,7 @@ class GridoriaGame {
         document.querySelectorAll('.palette-card, .color-card').forEach(card => {
             const colorKey = card.dataset.color;
             if (!colorKey) return;
-            const isFree = ['default', 'fluffy', 'ebonygold'].includes(colorKey);
+            const isFree = GRIDORIA_TEST_UNLOCK_ALL_COSMETICS || ['default', 'fluffy', 'ebonygold'].includes(colorKey);
             const isUnlocked = isFree || this.isVip || this.unlockedPalettes.includes(colorKey);
             const isActive = colorKey === this.currentColorPalette;
 
