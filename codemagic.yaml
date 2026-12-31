@@ -20,7 +20,9 @@ workflows:
           cp -r ../app/src/main/assets/www/* ./www/
           which xcodegen || brew install xcodegen || true
           xcodegen generate
-          xcodebuild -resolvePackageDependencies -project Gridoria.xcodeproj || true
+          echo "=== Localized InfoPlist.strings check ==="
+          ls -1 Gridoria/*.lproj/InfoPlist.strings
+          xcodebuild -resolvePackageDependencies -project Gridoria.xcodeproj
 
       - name: Build iOS Application for Simulator (Appetize.io)
         script: |
@@ -34,23 +36,30 @@ workflows:
             -derivedDataPath build-sim \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY=""
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_STYLE=Automatic \
+            PROVISIONING_PROFILE_SPECIFIER="" \
+            DEVELOPMENT_TEAM=""
 
       - name: Package Appetize.io Simulator ZIP
         script: |
-          mkdir -p $CM_BUILD_DIR/output
+          set -euo pipefail
+          mkdir -p "$CM_BUILD_DIR/output"
           cd ios
 
-          SIM_APP_PATH=$(find build-sim -name "Gridoria.app" | head -n 1)
+          SIM_APP_PATH=$(find build-sim -name "Gridoria.app" -type d | head -n 1)
           if [ -z "$SIM_APP_PATH" ]; then
             echo "❌ Gridoria.app not found in build-sim!"
             exit 1
           fi
 
           echo "Found Simulator App at: $SIM_APP_PATH"
-          mkdir -p "$SIM_APP_PATH/www"
-          cp -r www/* "$SIM_APP_PATH/www/" 2>/dev/null || true
-          cp -r www/* "$SIM_APP_PATH/" 2>/dev/null || true
+          echo "=== Binary architecture ==="
+          file "$SIM_APP_PATH/Gridoria" || true
+          echo "=== Verify www/index.html ==="
+          ls -la "$SIM_APP_PATH/www/index.html"
+          echo "=== Verify *.lproj/InfoPlist.strings ==="
+          ls -1 "$SIM_APP_PATH"/*.lproj/InfoPlist.strings
 
           SIM_DIR=$(dirname "$SIM_APP_PATH")
           SIM_NAME=$(basename "$SIM_APP_PATH")
