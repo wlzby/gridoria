@@ -1548,6 +1548,11 @@ class GridoriaGame {
 
         // Main Menu Navigation Bindings
         listen('btn-start-game', 'click', () => this.startGameView());
+        listen('menu-demo-section', 'click', () => this.startGameView());
+        listen('menu-avatar-chip', 'click', () => {
+            const profTab = document.getElementById('nav-tab-profile');
+            if (profTab) profTab.click();
+        });
         listen('btn-home-menu', 'click', () => this.showMainMenu());
         listen('btn-missions', 'click', () => this.showMainMenu());
 
@@ -1831,6 +1836,10 @@ class GridoriaGame {
             if (menuHigh) menuHigh.innerText = this.formatNum(this.highScore);
             if (menuGems) menuGems.innerText = this.formatNum(this.gems);
             if (menuTopGems) menuTopGems.innerText = this.formatNum(this.gems);
+            const menuAvatarIcon = document.getElementById('menu-avatar-icon');
+            if (menuAvatarIcon) this.renderAvatarElement(menuAvatarIcon, this.userAvatar);
+            const menuLevelBadge = document.getElementById('menu-level-badge');
+            if (menuLevelBadge) menuLevelBadge.innerText = String(Math.max(1, Math.floor((this.highScore || 0) / 500) + 1));
             const shopGemsVal = document.getElementById('shop-gems-val');
             if (shopGemsVal) shopGemsVal.innerText = this.formatNum(this.gems);
 
@@ -1929,6 +1938,7 @@ class GridoriaGame {
 
     initMenuDemoAnimation() {
         if (this.demoInterval) clearInterval(this.demoInterval);
+        if (document.querySelector('.royal-diorama-img')) return; // Royal Hub uses zero-CPU 3D island diorama
         
         const targetTile = document.getElementById('demo-target-tile');
         const targetVal = document.getElementById('demo-target-val');

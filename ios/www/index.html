@@ -61,24 +61,30 @@
         <div id="main-menu-view" class="view-screen">
             <div class="main-menu-container">
                 
-                <!-- Üst Bar: Sol - Elmas Sayacı | Sağ - Daily Ödül -->
-                <div class="menu-top-bar">
-                    <!-- Sol Üst: Elmas Sayacı Pill Widget'ı -->
-                    <div class="menu-gems-pill" id="btn-open-shop-top" title="Mağaza" data-i18n-title="nav_shop">
-                        <span class="gem-icon" aria-hidden="true">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                                <polygon points="6,3 18,3 22,9 12,21 2,9" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.5" stroke-linejoin="round"/>
-                                <polygon points="6,3 12,9 2,9" fill="#7dd3fc"/>
-                                <polygon points="18,3 22,9 12,9" fill="#0284c7"/>
-                                <polygon points="12,9 22,9 12,21" fill="#0369a1" opacity="0.7"/>
-                            </svg>
-                        </span>
-                        <strong id="menu-top-gems-val">100</strong>
-                        <span class="gem-add-btn">+</span>
+                <!-- Üst Bar: Sol - Avatar + Elmas Sayacı | Sağ - Altın Günlük Ödül -->
+                <div class="menu-top-bar royal-top-bar">
+                    <div class="menu-top-left-group">
+                        <button class="menu-avatar-chip" id="menu-avatar-chip" type="button" title="Profil" data-i18n-title="nav_profile">
+                            <span class="menu-avatar-frame" id="menu-avatar-icon">🧙‍♂️</span>
+                            <span class="menu-level-badge" id="menu-level-badge">1</span>
+                        </button>
+                        <!-- Elmas Sayacı Pill Widget'ı -->
+                        <div class="menu-gems-pill" id="btn-open-shop-top" title="Mağaza" data-i18n-title="nav_shop">
+                            <span class="gem-icon" aria-hidden="true">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                                    <polygon points="6,3 18,3 22,9 12,21 2,9" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.5" stroke-linejoin="round"/>
+                                    <polygon points="6,3 12,9 2,9" fill="#7dd3fc"/>
+                                    <polygon points="18,3 22,9 12,9" fill="#0284c7"/>
+                                    <polygon points="12,9 22,9 12,21" fill="#0369a1" opacity="0.7"/>
+                                </svg>
+                            </span>
+                            <strong id="menu-top-gems-val">100</strong>
+                            <span class="gem-add-btn">+</span>
+                        </div>
                     </div>
 
                     <!-- Sağ Üst: Daily Giriş Takvimi Widget'ı -->
-                    <div class="daily-calendar-widget" id="menu-btn-daily-widget" title="Günlük Ödül" data-i18n-title="daily_reward_title">
+                    <div class="daily-calendar-widget royal-daily-widget" id="menu-btn-daily-widget" title="Günlük Ödül" data-i18n-title="daily_reward_title">
                         <div class="calendar-top-tag" data-i18n="daily_tag">DAILY</div>
                         <div class="calendar-body">
                             <span class="check-icon">✓</span>
@@ -87,59 +93,15 @@
                     </div>
                 </div>
 
-                <!-- 👑 GRIDORIA OFFICIAL 3D LOGO BADGE -->
-                <div class="menu-brand-header">
-                    <img src="gridoria_app_logo.webp" alt="Gridoria Logo" class="main-game-logo-img" onerror="if(this.src.indexOf('gridoria_logo.webp')===-1) this.src='gridoria_logo.webp';">
+                <!-- 👑 GRIDORIA ROYAL FOREST CREST LOGO -->
+                <div class="menu-brand-header royal-crest-header">
+                    <img src="royal_crest.webp" alt="Gridoria" class="royal-crest-img" onerror="this.src='gridoria_app_logo.webp';">
                 </div>
 
-                <!-- 🎮 Oyna & Birleştir Canlı Demo Widget (AAA Showcase Card) -->
-                <div class="menu-hero-section menu-demo-section" id="menu-demo-section">
-                    <div class="menu-showcase-flanks" aria-hidden="true">
-                        <div class="showcase-perk-badge drone-perk">
-                            <svg viewBox="0 0 92 78" width="26" height="22" fill="none">
-                                <path d="M46 4 L88 52 L72 68 L58 58 L46 62 L34 58 L20 68 L4 52 Z" fill="#0f172a" stroke="#22d3ee" stroke-width="4"/>
-                                <circle cx="46" cy="44" r="7" fill="#22d3ee"/>
-                                <circle cx="46" cy="18" r="4" fill="#ef4444"/>
-                                <polygon points="37,61 43,61 40,75" fill="#22d3ee"/>
-                                <polygon points="49,61 55,61 52,75" fill="#22d3ee"/>
-                            </svg>
-                        </div>
-                        <div class="showcase-perk-badge ufo-perk">
-                            <svg viewBox="0 0 80 60" width="28" height="22" fill="none">
-                                <ellipse cx="40" cy="24" rx="16" ry="11" fill="#34d399" stroke="#ecfdf5" stroke-width="2.5"/>
-                                <ellipse cx="40" cy="34" rx="32" ry="11" fill="#1e293b" stroke="#22d3ee" stroke-width="3"/>
-                                <circle cx="24" cy="35" r="3.2" fill="#f472b6"/>
-                                <circle cx="40" cy="38" r="3.8" fill="#fef08a"/>
-                                <circle cx="56" cy="35" r="3.2" fill="#f472b6"/>
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="demo-play-container">
-                        <div class="demo-lane-rail" aria-hidden="true"></div>
-                        <!-- Üst Hedef Yuvası (Başta Boş, Sonra Fırlatılan Taş Gelecek) -->
-                        <div class="demo-target-box" id="demo-target-box">
-                            <div class="demo-empty-placeholder" id="demo-placeholder-icon">🎯</div>
-                            <div class="demo-target-tile tile hidden" id="demo-target-tile">
-                                <span id="demo-target-val" class="demo-tile-num tile-number">2</span>
-                            </div>
-                        </div>
-
-                        <!-- Fırlatma Yönü Oku -->
-                        <div class="demo-arrow-indicator">▲</div>
-
-                        <!-- Alt Fırlatıcı (Launcher) Taşı -->
-                        <div class="demo-launcher-box">
-                            <div class="demo-launcher-tile tile val-2" id="demo-launcher-tile">
-                                <span id="demo-launcher-val" class="demo-tile-num tile-number">2</span>
-                            </div>
-                        </div>
-
-                        <!-- Animasyon Sırasında Fırlatılan Uçan Taş -->
-                        <div class="demo-flying-tile tile hidden" id="demo-flying-tile">
-                            <span id="demo-flying-val" class="demo-tile-num tile-number">2</span>
-                        </div>
-                    </div>
-                    <div class="hero-block-label" id="demo-widget-label" data-i18n="touch_merge">DOKUN &amp; BİRLEŞTİR</div>
+                <!-- 🏝️ ROYAL FOREST 3D DIORAMA SHOWCASE (0% CPU, Tap to Play) -->
+                <div class="menu-hero-section menu-demo-section royal-diorama-section" id="menu-demo-section" role="button" tabindex="0" aria-label="Gridoria Play">
+                    <img src="royal_diorama.webp" alt="Gridoria 3D Board with Drone and UFO" class="royal-diorama-img" draggable="false">
+                    <div class="hero-block-label" id="demo-widget-label" data-i18n="highest_block">EN YÜKSEK BLOK</div>
                 </div>
 
                 <!-- Gridoria Aksiyon Butonları -->

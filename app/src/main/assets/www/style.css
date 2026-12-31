@@ -11380,3 +11380,322 @@ body[data-theme="forest"] .bottom-nav-bar {
         font-size: 13px !important;
     }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   👑 ROYAL FOREST HUB (Concept 1 — Supercell / Royal Match 3D Theme)
+   0% CPU idle diorama, zero backdrop-filter, crisp 60/120 FPS everywhere
+   ═══════════════════════════════════════════════════════════════════════ */
+body[data-theme="forest"] #main-menu-view {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    background: #0b2416 url('royal_forest_bg.webp') center bottom / cover no-repeat !important;
+}
+
+#main-menu-view .main-menu-container {
+    justify-content: space-between !important;
+    align-items: center !important;
+    padding-top: max(var(--sat, 10px), 12px) !important;
+    padding-bottom: calc(96px + var(--sab, 0px)) !important;
+    gap: clamp(4px, 1vh, 10px) !important;
+}
+
+/* Top bar: Avatar + Level + Gem Pill on left, Golden Calendar on right */
+.royal-top-bar {
+    width: 100% !important;
+    max-width: 520px !important;
+    padding: 4px 12px 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+}
+
+.menu-top-left-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.menu-avatar-chip {
+    position: relative;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border-radius: 15px;
+    background: linear-gradient(160deg, #1b4332 0%, #0b2419 100%);
+    border: 2.5px solid #fbbf24;
+    box-shadow: 0 5px 14px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    overflow: visible;
+    transition: transform 0.12s ease;
+}
+.menu-avatar-chip:active { transform: scale(0.93); }
+
+.menu-avatar-frame {
+    width: 100%;
+    height: 100%;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    line-height: 1;
+    overflow: hidden;
+    background-size: cover;
+    background-position: center;
+}
+
+.menu-level-badge {
+    position: absolute;
+    right: -6px;
+    bottom: -6px;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #fde047 0%, #d97706 100%);
+    border: 1.5px solid #fef9c3;
+    color: #451a03;
+    font-size: 11px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+}
+
+.royal-daily-widget {
+    border: 2px solid #fbbf24 !important;
+    border-radius: 14px !important;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.48), 0 0 14px rgba(251, 191, 36, 0.35) !important;
+}
+
+/* Royal Crest Logo */
+.royal-crest-header {
+    margin: 0 !important;
+    padding: 0 8px !important;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.royal-crest-img {
+    width: min(72vw, 250px);
+    height: auto;
+    display: block;
+    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.42));
+    animation: royalBob 3.6s ease-in-out infinite alternate;
+    will-change: transform;
+}
+
+@keyframes royalBob {
+    0% { transform: translateY(0px); }
+    100% { transform: translateY(-5px); }
+}
+
+/* Floating 3D Island Diorama (mathematically guaranteed zero overlap with Play!) */
+.menu-demo-section.royal-diorama-section {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 0 6px 0 !important;
+    margin: 0 auto !important;
+    width: 100% !important;
+    max-width: 390px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    cursor: pointer;
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+}
+
+.royal-diorama-img {
+    width: auto !important;
+    height: auto !important;
+    max-width: min(84vw, 310px) !important;
+    max-height: calc(100% - 44px) !important;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.42));
+    animation: dioramaFloat 3.2s ease-in-out infinite alternate;
+    will-change: transform;
+    user-select: none;
+    -webkit-user-drag: none;
+    min-height: 0;
+}
+
+@keyframes dioramaFloat {
+    0% { transform: translateY(0px); }
+    100% { transform: translateY(-8px); }
+}
+
+.royal-diorama-section .hero-block-label {
+    background: linear-gradient(180deg, rgba(12, 42, 28, 0.92) 0%, rgba(5, 22, 15, 0.96) 100%) !important;
+    border: 1.5px solid rgba(251, 191, 36, 0.78) !important;
+    color: #fef08a !important;
+    padding: 5px 15px !important;
+    font-size: 0.72rem !important;
+    font-weight: 900 !important;
+    letter-spacing: 0.7px !important;
+    box-shadow: 0 5px 14px rgba(0, 0, 0, 0.45) !important;
+    flex-shrink: 0 !important;
+    position: relative;
+    z-index: 5;
+}
+
+/* Signature Golden-Rimmed Glossy Emerald PLAY Button */
+#main-menu-view .main-stage-play-btn {
+    width: min(80vw, 290px) !important;
+    max-width: 290px !important;
+    height: 62px !important;
+    border-radius: 24px !important;
+    border: 3px solid #fbbf24 !important;
+    background: linear-gradient(180deg, #4ade80 0%, #22c55e 44%, #15803d 100%) !important;
+    box-shadow:
+        0 6px 0 #92400e,
+        0 14px 26px rgba(0, 0, 0, 0.52),
+        0 0 24px rgba(74, 222, 128, 0.4),
+        inset 0 2px 2px rgba(255, 255, 255, 0.58) !important;
+}
+
+#main-menu-view .main-stage-play-btn:active {
+    transform: translateY(4px) !important;
+    box-shadow:
+        0 2px 0 #92400e,
+        0 6px 12px rgba(0, 0, 0, 0.45),
+        inset 0 2px 1px rgba(255, 255, 255, 0.4) !important;
+}
+
+#main-menu-view .menu-footer-hint.brain-focus-badge {
+    width: min(86vw, 310px) !important;
+    max-width: 310px !important;
+    padding: 5px 12px !important;
+    font-size: 10.8px !important;
+    margin: 4px auto 0 !important;
+    background: rgba(8, 28, 19, 0.78) !important;
+    border: 1px solid rgba(251, 191, 36, 0.32) !important;
+}
+
+/* Signature Floating Golden-Trimmed Capsule Bottom Dock */
+.bottom-nav-bar,
+body[data-theme="forest"] .bottom-nav-bar {
+    bottom: max(10px, var(--sab, 0px)) !important;
+    left: 12px !important;
+    right: 12px !important;
+    height: 68px !important;
+    padding: 0 8px !important;
+    border-radius: 30px !important;
+    border: 2px solid rgba(251, 191, 36, 0.76) !important;
+    background: linear-gradient(180deg, rgba(16, 56, 42, 0.96) 0%, rgba(8, 30, 22, 0.98) 100%) !important;
+    box-shadow:
+        0 10px 26px rgba(0, 0, 0, 0.62),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+
+#nav-tab-leaderboard .tab-icon {
+    color: #fbbf24 !important;
+}
+
+.nav-tab-item.active .tab-icon-wrapper,
+.nav-tab-item.active .tab-icon-wrapper.home-highlight {
+    width: 48px !important;
+    height: 48px !important;
+    border-radius: 50% !important;
+    background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%) !important;
+    border: 2.5px solid #fde047 !important;
+    box-shadow:
+        0 6px 16px rgba(0, 0, 0, 0.45),
+        0 0 18px rgba(74, 222, 128, 0.65),
+        inset 0 2px 2px rgba(255, 255, 255, 0.55) !important;
+    transform: translateY(-10px) !important;
+}
+
+.nav-tab-item.active .tab-label {
+    color: #fef08a !important;
+    margin-top: -2px;
+}
+
+/* Compact phones (320x568) */
+@media screen and (max-height: 680px) {
+    #main-menu-view .main-menu-container {
+        padding-bottom: calc(82px + var(--sab, 0px)) !important;
+        gap: 2px !important;
+    }
+    .menu-avatar-chip { width: 40px; height: 40px; border-radius: 12px; }
+    .menu-avatar-frame { font-size: 20px; }
+    .royal-crest-img { width: min(62vw, 185px); }
+    .royal-diorama-img { max-width: min(74vw, 230px) !important; max-height: calc(100% - 34px) !important; }
+    #main-menu-view .main-stage-play-btn { height: 50px !important; }
+    .bottom-nav-bar,
+    body[data-theme="forest"] .bottom-nav-bar {
+        height: 60px !important;
+        border-radius: 26px !important;
+        left: 8px !important;
+        right: 8px !important;
+    }
+    .bottom-nav-bar .tab-label {
+        font-size: 8.5px !important;
+        white-space: nowrap !important;
+        line-height: 1 !important;
+    }
+    .nav-tab-item.active .tab-label {
+        margin-top: 0 !important;
+    }
+    .nav-tab-item.active .tab-icon-wrapper,
+    .nav-tab-item.active .tab-icon-wrapper.home-highlight {
+        width: 40px !important;
+        height: 40px !important;
+        transform: translateY(-6px) !important;
+    }
+}
+
+@media screen and (max-height: 610px) {
+    #main-menu-view .main-menu-container {
+        padding-bottom: calc(74px + var(--sab, 0px)) !important;
+    }
+    .royal-crest-img { width: min(56vw, 158px); }
+    .royal-diorama-img { max-width: min(68vw, 200px) !important; max-height: calc(100% - 32px) !important; }
+    #main-menu-view .main-stage-play-btn { height: 44px !important; border-width: 2.5px !important; }
+    .royal-diorama-section .hero-block-label { font-size: 0.62rem !important; padding: 3px 10px !important; }
+}
+
+/* Tablets & iPads */
+@media screen and (min-width: 768px) {
+    #main-menu-view .main-menu-container {
+        max-width: 680px !important;
+        padding-bottom: calc(114px + var(--sab, 0px)) !important;
+    }
+    .royal-top-bar { max-width: 620px !important; }
+    .menu-avatar-chip { width: 58px; height: 58px; border-radius: 18px; }
+    .menu-avatar-frame { font-size: 30px; }
+    .royal-crest-img { width: 320px; }
+    .menu-demo-section.royal-diorama-section { max-width: 480px !important; }
+    .royal-diorama-img { max-width: 410px !important; max-height: calc(100% - 52px) !important; }
+    #main-menu-view .main-stage-play-btn { width: 340px !important; max-width: 340px !important; height: 74px !important; border-radius: 28px !important; }
+    .bottom-nav-bar,
+    body[data-theme="forest"] .bottom-nav-bar {
+        max-width: 600px !important;
+        left: 50% !important;
+        right: auto !important;
+        transform: translateX(-50%) !important;
+        width: calc(100% - 36px) !important;
+        height: 76px !important;
+        border-radius: 34px !important;
+        bottom: max(16px, var(--sab, 0px)) !important;
+    }
+    .nav-tab-item.active .tab-icon-wrapper,
+    .nav-tab-item.active .tab-icon-wrapper.home-highlight {
+        width: 56px !important;
+        height: 56px !important;
+        transform: translateY(-12px) !important;
+    }
+}
