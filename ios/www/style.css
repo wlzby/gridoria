@@ -1296,31 +1296,33 @@ body[data-theme="custom"] .active-shooter-box  { box-shadow: inset 0 0 10px rgba
 .shooter-arrow-indicator {
     font-size: 16px;
     font-weight: 900;
-    color: #00f2fe;
-    text-shadow: 0 0 10px rgba(0, 242, 254, 0.9);
+    color: #e6fbff;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9), 0 0 8px rgba(0, 242, 254, 0.75);
     user-select: none;
     pointer-events: none;
     animation: arrowPulseLeft 1.2s infinite ease-in-out;
 }
 
 @keyframes arrowPulseLeft {
-    0%   { transform: translateX(1px);  opacity: 0.5; }
-    50%  { transform: translateX(-3px); opacity: 1.0; filter: drop-shadow(0 0 5px #00f2fe); }
-    100% { transform: translateX(1px);  opacity: 0.5; }
+    0%   { transform: translateX(1px);  opacity: 0.72; }
+    50%  { transform: translateX(-3px); opacity: 1.0; }
+    100% { transform: translateX(1px);  opacity: 0.72; }
 }
 
 .shooter-next-box {
-    width: clamp(46px, 11.5vw, 55px) !important;
-    height: clamp(46px, 11.5vw, 55px) !important;
+    width: clamp(48px, 12vw, 56px) !important;
+    height: clamp(48px, 12vw, 56px) !important;
     background: transparent;
-    border-radius: 16px !important;
+    border-radius: 15px !important;
     display: flex;
     justify-content: center;
     align-items: center;
     position: relative;
+    overflow: visible !important;
     cursor: pointer;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
     transition: transform 0.2s ease;
+    box-sizing: border-box !important;
 }
 
 .shooter-next-box:active {
@@ -1347,11 +1349,30 @@ body[data-theme="custom"] .active-shooter-box  { box-shadow: inset 0 0 10px rgba
     z-index: 5;
 }
 
-/* 🔒 LOCKED NEXT TILE STYLES */
+/* 🔒 LOCKED NEXT TILE STYLES (Unified Single Crisp Frame, Zero Double Border) */
+body .shooter-next-box.is-peek-locked-box,
+body[data-theme] .shooter-next-box.is-peek-locked-box,
+.shooter-next-box:has(.is-peek-locked) {
+    background: linear-gradient(180deg, #162b3d 0%, #0b1622 100%) !important;
+    border: 2px solid rgba(56, 189, 248, 0.85) !important;
+    border-radius: 15px !important;
+    padding: 0 !important;
+    box-shadow:
+        0 5px 14px rgba(0, 0, 0, 0.55),
+        0 0 12px rgba(14, 165, 233, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.45) !important;
+}
+
+.shooter-next-box.is-peek-locked-box .next-tile,
 .next-tile.is-peek-locked {
-    background: linear-gradient(135deg, rgba(20, 25, 40, 0.95), rgba(10, 15, 25, 0.98)) !important;
-    border: 1.5px dashed rgba(0, 242, 254, 0.6) !important;
-    box-shadow: 0 0 12px rgba(0, 242, 254, 0.25) !important;
+    width: 100% !important;
+    height: 100% !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 13px !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
 }
 
 .next-locked-wrapper {
@@ -1359,24 +1380,34 @@ body[data-theme="custom"] .active-shooter-box  { box-shadow: inset 0 0 10px rgba
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 1px;
+    width: 100%;
+    height: 100%;
+    gap: 2px;
+    padding-top: 2px;
     line-height: 1;
+    box-sizing: border-box;
 }
 
 .next-lock-icon {
-    font-size: 1.05rem;
+    font-size: 18px;
+    line-height: 1;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.65));
     animation: lockPulse 2s ease-in-out infinite alternate;
 }
 
 @keyframes lockPulse {
-    0% { transform: scale(0.95); opacity: 0.8; }
-    100% { transform: scale(1.1); opacity: 1; }
+    0% { transform: scale(0.95); opacity: 0.9; }
+    100% { transform: scale(1.06); opacity: 1; }
 }
 
 .next-lock-cost {
-    font-size: 0.58rem;
+    font-size: 10px;
     font-weight: 900;
-    color: #00f2fe;
+    line-height: 1.05;
+    color: #7ef9ff;
+    white-space: nowrap;
+    letter-spacing: -0.2px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
 }
 
 .next-peek-timer {
@@ -1638,19 +1669,24 @@ body[data-theme="custom"] .active-shooter-box  { box-shadow: inset 0 0 10px rgba
 
 .next-badge-plus {
     position: absolute;
-    top: -5px;
-    right: -5px;
-    width: 16px;
-    height: 16px;
-    background: #00d2b4;
-    color: #090d16;
+    top: -7px;
+    right: -7px;
+    width: 20px;
+    height: 20px;
+    z-index: 15;
+    background: linear-gradient(180deg, #34f5d2 0%, #00b89c 100%);
+    color: #06211c;
+    border: 2px solid #0b1622;
     border-radius: 50%;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 900;
+    line-height: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 0 6px rgba(0, 210, 180, 0.6);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+    pointer-events: none;
+    box-sizing: border-box;
 }
 
 /* Power-ups Footer (Gridoria Floating Frosted Glass Capsule Dock) */
@@ -10916,12 +10952,30 @@ body[data-theme] .powerup-btn:hover {
         border-radius: 11px !important;
     }
     .shooter-next-box {
-        width: 38px !important;
-        height: 38px !important;
+        width: 42px !important;
+        height: 42px !important;
+    }
+    .shooter-next-box.is-peek-locked-box .next-tile,
+    .next-tile.is-peek-locked {
+        width: 100% !important;
+        height: 100% !important;
+    }
+    .next-lock-icon {
+        font-size: 14px;
+    }
+    .next-lock-cost {
+        font-size: 8.5px;
+    }
+    .next-badge-plus {
+        width: 16px;
+        height: 16px;
+        font-size: 11px;
+        top: -5px;
+        right: -5px;
     }
     .next-tile {
-        width: 32px !important;
-        height: 32px !important;
+        width: 34px !important;
+        height: 34px !important;
     }
     .powerups-footer {
         padding: 4px 6px !important;

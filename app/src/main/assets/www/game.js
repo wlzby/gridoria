@@ -1,6 +1,6 @@
 // Gridoria Core Game Engine v6 — Optimized, Robust & Crash-Proof Edition
 // 🧪 TEST SWITCH: Set to false before App Store / Play Store production submission!
-const GRIDORIA_TEST_UNLOCK_ALL_COSMETICS = true;
+const GRIDORIA_TEST_UNLOCK_ALL_COSMETICS = false;
 class GridoriaGame {
     constructor() {
         this.COLS = 5;
@@ -2941,6 +2941,8 @@ class GridoriaGame {
         if (this.nextTileEl) {
             const isPeekActive = this.isNextTilePeekActive();
             this.wasPeekActiveLastTick = isPeekActive;
+            const nextBoxEl = this.nextTileEl.parentElement;
+            if (nextBoxEl) nextBoxEl.classList.toggle('is-peek-locked-box', !isPeekActive);
 
             if (isPeekActive) {
                 const nextAbs = Math.abs(this.nextShooterVal);
@@ -3747,20 +3749,26 @@ class GridoriaGame {
     updateCustomBgCardPreview() {
         const savedCustomBg = this.safeGet('gridoria_custom_bg');
         const isVip = this.isVip || (this.safeGet('gridoria_is_vip') === 'true');
+        const isCustomUnlocked = GRIDORIA_TEST_UNLOCK_ALL_COSMETICS || (Array.isArray(this.unlockedBgs) && this.unlockedBgs.includes('custom'));
         const thumb = document.querySelector('#card-custom-bg .custom-bg-thumb');
         const icon = document.getElementById('icon-custom-bg-preview');
         const badge = document.getElementById('badge-custom-bg-price');
 
-        if (savedCustomBg) {
-            if (thumb) {
-                thumb.style.backgroundImage = `url(${savedCustomBg})`;
-                thumb.style.backgroundSize = 'cover';
-                thumb.style.backgroundPosition = 'center';
-            }
-            if (icon) icon.innerText = '📷';
-            if (badge) badge.innerText = isVip ? `${this.t('change_label')} 👑` : `${this.t('change_label')} (💎500)`;
+        if (savedCustomBg && thumb) {
+            thumb.style.backgroundImage = `url(${savedCustomBg})`;
+            thumb.style.backgroundSize = 'cover';
+            thumb.style.backgroundPosition = 'center';
+        }
+        if (savedCustomBg && icon) icon.innerText = '📷';
+
+        if (!badge) return;
+        if (!isCustomUnlocked) {
+            badge.className = 'bg-price-badge';
+            badge.innerText = '🔒 250 💎';
+        } else if (savedCustomBg) {
+            badge.innerText = isVip ? `${this.t('change_label')} 👑` : `${this.t('change_label')} (💎500)`;
         } else {
-            if (badge) badge.innerText = isVip ? this.t('choose_photo_vip') : '💎 500';
+            badge.innerText = isVip ? this.t('choose_photo_vip') : this.t('unlocked');
         }
     }
 
